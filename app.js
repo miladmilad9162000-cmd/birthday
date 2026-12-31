@@ -262,7 +262,7 @@ const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 24), M(
 seal.rotation.x = Math.PI / 2;
 seal.position.set(0, -0.08, 0.06);
 env.add(seal);
-env.position.set(0, 3.25, -0.1);
+env.position.set(1.55, 3.3, -0.1);
 env.rotation.set(-0.35, 0.15, -0.12);
 world.add(env);
 
