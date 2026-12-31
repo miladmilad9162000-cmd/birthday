@@ -18,7 +18,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.95;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -27,15 +27,13 @@ scene.fog = new THREE.FogExp2(0xf0d2df, 0.022);
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 120);
 function fitCamera() {
   const a = window.innerWidth / window.innerHeight;
-  let fov = 40;
-  if (a < 0.9) fov = a < 0.55 ? 56 : 48;
-  const halfW = 3.55;
-  const need = halfW / (Math.tan(THREE.MathUtils.degToRad(fov / 2)) * a);
-  const dist = Math.max(9.6, need);
+  const fov = 46;
+  const halfW = a < 0.75 ? 2.45 : 3.95;
+  const dist = halfW / (Math.tan(THREE.MathUtils.degToRad(fov / 2)) * a);
   camera.fov = fov;
   camera.aspect = a;
-  camera.position.set(0, 2.9, dist);
-  camera.lookAt(0, 1.45, 0);
+  camera.position.set(0, a < 0.75 ? 2.6 : 2.9, dist);
+  camera.lookAt(0, a < 0.75 ? 1.35 : 1.55, 0);
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
@@ -72,9 +70,9 @@ fitCamera();
 })();
 
 /* ====== نورها ====== */
-scene.add(new THREE.HemisphereLight(0xfff1f7, 0xe0a9c6, 0.55));
+scene.add(new THREE.HemisphereLight(0xfff1f7, 0xd79cbb, 0.28));
 
-const key = new THREE.DirectionalLight(0xfff3e4, 2.6);
+const key = new THREE.DirectionalLight(0xfff1de, 1.55);
 key.position.set(3.5, 8, 5.5);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -88,11 +86,11 @@ key.shadow.bias = -0.0004;
 key.shadow.radius = 6;
 scene.add(key);
 
-const fill = new THREE.DirectionalLight(0xffd6e4, 0.75);
+const fill = new THREE.DirectionalLight(0xffd0df, 0.34);
 fill.position.set(-5, 4, 3);
 scene.add(fill);
 
-const rim = new THREE.PointLight(0xffb9d8, 30, 26);
+const rim = new THREE.PointLight(0xff9ecb, 16, 26);
 rim.position.set(-4.5, 4.5, -4);
 scene.add(rim);
 
@@ -100,10 +98,10 @@ const world = new THREE.Group();
 scene.add(world);
 
 function standard(color, o) {
-  return new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.5, metalness: 0.0 }, o || {}));
+  return new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.5, metalness: 0.0, envMapIntensity: 0.45 }, o || {}));
 }
 function physical(color, o) {
-  return new THREE.MeshPhysicalMaterial(Object.assign({ color, roughness: 0.35, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.25 }, o || {}));
+  return new THREE.MeshPhysicalMaterial(Object.assign({ color, roughness: 0.35, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.55 }, o || {}));
 }
 function add(mesh, parent) {
   mesh.castShadow = true;
@@ -266,7 +264,7 @@ candlePos.forEach((p, i) => {
 
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   flame.center.set(0.5, 0.1);
-  flame.scale.set(0.42, 0.72, 1);
+  flame.scale.set(0.3, 0.52, 1);
   flame.position.set(0, 0.96, 0);
   g.add(flame);
 
@@ -548,13 +546,13 @@ function animate() {
         u.blowing += dt;
         const k = Math.min(u.blowing / 0.42, 1);
         // شعله با باد خم می‌شود و کوچک می‌شود
-        f.scale.set(0.42 * (1 - k * 0.85), 0.72 * (1 - k * 0.75), 1);
+        f.scale.set(0.3 * (1 - k * 0.85), 0.52 * (1 - k * 0.75), 1);
         f.position.x = Math.sin(u.blowing * 34) * 0.06 * k + k * 0.05;
         u.glow.intensity = 4.5 * (1 - k);
         if (k >= 1) extinguish(g);
       } else {
         const fl = Math.sin(t * 11 + i * 2) * 0.05;
-        f.scale.set(0.42 + fl * 0.4, 0.72 + Math.sin(t * 15 + i) * 0.05, 1);
+        f.scale.set(0.3 + fl * 0.35, 0.52 + Math.sin(t * 15 + i) * 0.04, 1);
         f.position.x = Math.sin(t * 8 + i) * 0.008;
         u.glow.intensity = 4.3 + Math.sin(t * 14 + i * 2) * 0.8;
       }
