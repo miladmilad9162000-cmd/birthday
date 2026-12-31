@@ -28,12 +28,12 @@ const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerH
 function fitCamera() {
   const a = window.innerWidth / window.innerHeight;
   const fov = 46;
-  const halfW = a < 0.75 ? 2.45 : 3.95;
+  const halfW = a < 0.75 ? 2.75 : 3.95;
   const dist = halfW / (Math.tan(THREE.MathUtils.degToRad(fov / 2)) * a);
   camera.fov = fov;
   camera.aspect = a;
-  camera.position.set(0, a < 0.75 ? 2.6 : 2.9, dist);
-  camera.lookAt(0, a < 0.75 ? 1.35 : 1.55, 0);
+  camera.position.set(0, a < 0.75 ? 2.35 : 2.9, dist);
+  camera.lookAt(0, a < 0.75 ? 1.1 : 1.55, 0);
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
@@ -121,7 +121,7 @@ const board = add(new THREE.Mesh(new THREE.CylinderGeometry(2.42, 2.42, 0.11, 96
 board.position.y = 0.075;
 
 /* ====== کیک ====== */
-const cakeMat = physical(0xf4e3c4, { roughness: 0.62, clearcoat: 0.22, clearcoatRoughness: 0.6 });
+const cakeMat = physical(0xefd6ad, { roughness: 0.62, clearcoat: 0.22, clearcoatRoughness: 0.6 });
 const cake = add(new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.01, 1.5, 96, 1), cakeMat));
 cake.position.y = 0.88;
 
