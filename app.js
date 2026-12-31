@@ -14,8 +14,8 @@ const CONFIG = {
 /* ====== صحنهٔ سه‌بعدی ====== */
 const canvas = document.getElementById("scene");
 const COARSE = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 700;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !COARSE, alpha: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, COARSE ? 1.25 : 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, COARSE ? 1.75 : 2));
 renderer.shadowMap.enabled = !COARSE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -41,7 +41,7 @@ function fitCamera() {
 fitCamera();
 
 /* ====== محیط برای بازتاب‌ها (فقط دسکتاپ) ====== */
-if (!COARSE) (function buildEnv() {
+(function buildEnv() {
   const c = document.createElement("canvas");
   c.width = 512; c.height = 256;
   const g = c.getContext("2d");
@@ -95,7 +95,7 @@ const bumpCream = noiseTexture(6);
 const bumpCake = noiseTexture(4);
 
 /* ====== نورها ====== */
-scene.add(new THREE.HemisphereLight(0xfff1f7, 0xd79cbb, 0.32));
+scene.add(new THREE.HemisphereLight(0xfff1f7, 0xd79cbb, 0.42));
 
 const key = new THREE.DirectionalLight(0xfff1de, 1.55);
 key.position.set(3.5, 8, 5.5);
@@ -111,10 +111,10 @@ key.shadow.bias = -0.0005;
 key.shadow.radius = 5;
 scene.add(key);
 
+const fill = new THREE.DirectionalLight(0xffd0df, COARSE ? 0.4 : 0.34);
+fill.position.set(-5, 4, 3);
+scene.add(fill);
 if (!COARSE) {
-  const fill = new THREE.DirectionalLight(0xffd0df, 0.34);
-  fill.position.set(-5, 4, 3);
-  scene.add(fill);
   const rim = new THREE.PointLight(0xff9ecb, 16, 26);
   rim.position.set(-4.5, 4.5, -4);
   scene.add(rim);
@@ -128,8 +128,8 @@ function standard(color, o) {
 }
 function physical(color, o) {
   if (COARSE) {
-    const p = Object.assign({ color, roughness: 0.46, metalness: 0.0 }, o || {});
-    delete p.clearcoat; delete p.clearcoatRoughness; delete p.bumpMap; delete p.bumpScale; delete p.envMapIntensity;
+    const p = Object.assign({ color, roughness: 0.42, metalness: 0.0, envMapIntensity: 0.6 }, o || {});
+    delete p.clearcoat; delete p.clearcoatRoughness;
     return new THREE.MeshStandardMaterial(p);
   }
   return new THREE.MeshPhysicalMaterial(Object.assign({ color, roughness: 0.35, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.55 }, o || {}));
@@ -140,7 +140,7 @@ function add(mesh, parent) {
   (parent || world).add(mesh);
   return mesh;
 }
-const SEG = COARSE ? 32 : 96;
+const SEG = COARSE ? 56 : 96;
 
 /* ====== سکو ====== */
 const stage = add(new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.32, 0.34, SEG), physical(0xeba3c1, { roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 })));
@@ -396,51 +396,51 @@ function addCandleFlame(g, wx, wy) {
 // شمع عدد ۱
 function makeOneCandle() {
   const g = new THREE.Group();
-  const stem = add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.76, 0.2), waxMat), g);
-  stem.position.y = 0.4;
-  const flag = add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.15, 0.2), waxPink), g);
-  flag.position.set(-0.13, 0.62, 0);
-  flag.rotation.z = 0.72;
-  const base = add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.2), waxPink), g);
-  base.position.y = 0.05;
+  const sh = new THREE.Shape();
+  const P = [[-0.26, 0], [0.26, 0], [0.26, 0.11], [0.12, 0.11], [0.12, 0.86], [-0.06, 0.86], [-0.26, 0.68], [-0.26, 0.53], [-0.06, 0.68], [-0.06, 0.11], [-0.26, 0.11]];
+  sh.moveTo(P[0][0], P[0][1]);
+  for (let i = 1; i < P.length; i++) sh.lineTo(P[i][0], P[i][1]);
+  sh.closePath();
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.19, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.022, bevelSegments: 2, curveSegments: 6 });
+  geo.translate(0, 0, -0.095);
+  add(new THREE.Mesh(geo, waxMat), g);
   g.userData = { out: false, blowing: 0, index: 0 };
-  addCandleFlame(g, 0, 0.78);
+  addCandleFlame(g, 0.03, 0.9);
   return g;
 }
 
 // شمع عدد ۶
 function makeSixCandle() {
   const g = new THREE.Group();
-  const ring = add(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.105, 16, 40), waxMat), g);
+  const ring = add(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.105, 20, 56), waxMat), g);
   ring.position.set(0, 0.32, 0);
-  ring.scale.z = 0.95;
-  const pts = [new THREE.Vector3(0.42, 0.6, 0), new THREE.Vector3(0.36, 0.73, 0), new THREE.Vector3(0.17, 0.81, 0), new THREE.Vector3(-0.04, 0.75, 0), new THREE.Vector3(-0.17, 0.55, 0)];
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const stem = add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.1, 12, false), waxPink), g);
+  const pts = [new THREE.Vector3(-0.155, 0.475, 0), new THREE.Vector3(-0.2, 0.63, 0), new THREE.Vector3(-0.06, 0.79, 0), new THREE.Vector3(0.17, 0.8, 0), new THREE.Vector3(0.4, 0.66, 0)];
+  const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+  add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.105, 16, false), waxMat), g);
   g.userData = { out: false, blowing: 0, index: 1 };
-  addCandleFlame(g, 0.17, 0.87);
+  addCandleFlame(g, 0.12, 0.92);
   return g;
 }
 
 const cOne = makeOneCandle();
-cOne.position.set(-0.52, 1.64, 0.05);
-cOne.scale.setScalar(0.95);
+cOne.position.set(-0.42, 1.65, 0.05);
+cOne.scale.setScalar(1.0);
 world.add(cOne);
 candles.push(cOne);
 
 const cSix = makeSixCandle();
-cSix.position.set(0.5, 1.64, 0.05);
-cSix.scale.setScalar(0.95);
+cSix.position.set(0.46, 1.65, 0.05);
+cSix.scale.setScalar(1.0);
 world.add(cSix);
 candles.push(cSix);
 
 /* ====== کادوهای شناور دور کیک ====== */
 const gifts = [];
 const giftDefs = [
-  { p: [2.15, 2.55, -0.9], c: 0xc6dff8 },
-  { p: [-2.08, 2.5, -0.9], c: 0xffeec2 },
-  { p: [-1.9, 1.3, 0.9], c: 0xffc6d8 },
-  { p: [1.9, 1.3, 0.9], c: 0xd6c3f3 }
+  { p: [2.05, 2.55, -0.9], c: 0xc6dff8 },
+  { p: [-2.05, 2.55, -0.9], c: 0xffeec2 },
+  { p: [1.9, 1.32, 0.85], c: 0xd6c3f3 },
+  { p: [-1.9, 1.32, 0.85], c: 0xffc6d8 }
 ];
 const redRib = 0xc8203c;
 giftDefs.forEach((d, i) => {
