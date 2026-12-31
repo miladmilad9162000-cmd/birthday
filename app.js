@@ -5,17 +5,18 @@ const CONFIG = {
   photos: [
     { src: "1.jpg", caption: "از همون بچگی هم قلدر دوست داشتنی بودی خانوم کوچولو" },
     { src: "2.jpg", caption: "تو بچگی گوگولی ترین خشگل ترین دختر کوچولی دنیا بودی" },
-    { src: "3.jpg", caption: "اولین عکسی بود که ازت دیدم همونجا بود که فهمیدم خشگل ترین دختر دنیایی" },
-    { src: "4.jpg", caption: "یه لبخندی که هیچ وقت از یادم نمیره" },
+    { src: "3.jpg", caption: "یه لبخندی که هیچ وقت از یادم نمیره" },
+    { src: "4.jpg", caption: "اولین عکسی بود که ازت دیدم همونجا بود که فهمیدم خشگل ترین دختر دنیایی" },
     { src: "5.jpg", caption: "قشنگ ترین چیزی که توی تو دیدم چشمای براقتو موهایی که مثل امواج دریاست؛ هر بار نگاهشون می‌کنم، دلم می‌خواد توشون غرق شم." }
   ]
 };
 
-/* ====== صحنهٔ سه‌بعدی واقع‌گرایانه ====== */
+/* ====== صحنهٔ سه‌بعدی ====== */
 const canvas = document.getElementById("scene");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.shadowMap.enabled = true;
+const COARSE = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 700;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !COARSE, alpha: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, COARSE ? 1.5 : 2));
+renderer.shadowMap.enabled = !COARSE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
@@ -24,7 +25,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0xf0d2df, 0.022);
 
-const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 120);
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 120);
 function fitCamera() {
   const a = window.innerWidth / window.innerHeight;
   const fov = 46;
@@ -42,26 +43,26 @@ fitCamera();
 /* ====== محیط برای بازتاب‌ها ====== */
 (function buildEnv() {
   const c = document.createElement("canvas");
-  c.width = 1024; c.height = 512;
+  c.width = 512; c.height = 256;
   const g = c.getContext("2d");
-  const grad = g.createLinearGradient(0, 0, 0, 512);
+  const grad = g.createLinearGradient(0, 0, 0, 256);
   grad.addColorStop(0, "#fbe8f0");
   grad.addColorStop(0.45, "#ecc0d6");
   grad.addColorStop(1, "#d9a8c4");
   g.fillStyle = grad;
-  g.fillRect(0, 0, 1024, 512);
+  g.fillRect(0, 0, 512, 256);
   function blob(x, y, r, col, a) {
     const rg = g.createRadialGradient(x, y, 0, x, y, r);
     rg.addColorStop(0, col);
     rg.addColorStop(1, "rgba(255,255,255,0)");
     g.globalAlpha = a;
     g.fillStyle = rg;
-    g.fillRect(0, 0, 1024, 512);
+    g.fillRect(0, 0, 512, 256);
     g.globalAlpha = 1;
   }
-  blob(520, 170, 330, "#fffaf2", 0.95);
-  blob(180, 240, 260, "#ffd9e6", 0.6);
-  blob(860, 250, 260, "#ffe6c2", 0.55);
+  blob(260, 85, 165, "#fffaf2", 0.95);
+  blob(90, 120, 130, "#ffd9e6", 0.6);
+  blob(430, 125, 130, "#ffe6c2", 0.55);
   const tex = new THREE.CanvasTexture(c);
   tex.mapping = THREE.EquirectangularReflectionMapping;
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -70,29 +71,30 @@ fitCamera();
 })();
 
 /* ====== نورها ====== */
-scene.add(new THREE.HemisphereLight(0xfff1f7, 0xd79cbb, 0.28));
+scene.add(new THREE.HemisphereLight(0xfff1f7, 0xd79cbb, 0.32));
 
 const key = new THREE.DirectionalLight(0xfff1de, 1.55);
 key.position.set(3.5, 8, 5.5);
-key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
+key.castShadow = !COARSE;
+key.shadow.mapSize.set(1024, 1024);
 key.shadow.camera.left = -6;
 key.shadow.camera.right = 6;
 key.shadow.camera.top = 7;
 key.shadow.camera.bottom = -3;
 key.shadow.camera.near = 1;
 key.shadow.camera.far = 25;
-key.shadow.bias = -0.0004;
-key.shadow.radius = 6;
+key.shadow.bias = -0.0005;
+key.shadow.radius = 5;
 scene.add(key);
 
-const fill = new THREE.DirectionalLight(0xffd0df, 0.34);
-fill.position.set(-5, 4, 3);
-scene.add(fill);
-
-const rim = new THREE.PointLight(0xff9ecb, 16, 26);
-rim.position.set(-4.5, 4.5, -4);
-scene.add(rim);
+if (!COARSE) {
+  const fill = new THREE.DirectionalLight(0xffd0df, 0.34);
+  fill.position.set(-5, 4, 3);
+  scene.add(fill);
+  const rim = new THREE.PointLight(0xff9ecb, 16, 26);
+  rim.position.set(-4.5, 4.5, -4);
+  scene.add(rim);
+}
 
 const world = new THREE.Group();
 scene.add(world);
@@ -104,73 +106,77 @@ function physical(color, o) {
   return new THREE.MeshPhysicalMaterial(Object.assign({ color, roughness: 0.35, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.55 }, o || {}));
 }
 function add(mesh, parent) {
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
+  mesh.castShadow = !COARSE;
+  mesh.receiveShadow = !COARSE;
   (parent || world).add(mesh);
   return mesh;
 }
+const SEG = COARSE ? 48 : 96;
 
 /* ====== سکو ====== */
-const stage = add(new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.32, 0.34, 96), physical(0xefa6c4, { roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 })));
+const stage = add(new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.32, 0.34, SEG), physical(0xefa6c4, { roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 })));
 stage.position.y = -0.17;
-
-const stageTop = add(new THREE.Mesh(new THREE.CylinderGeometry(3.06, 3.06, 0.04, 96), physical(0xf7b9d2, { roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 })));
+const stageTop = add(new THREE.Mesh(new THREE.CylinderGeometry(3.06, 3.06, 0.04, SEG), physical(0xf7b9d2, { roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 })));
 stageTop.position.y = 0.012;
-
-const board = add(new THREE.Mesh(new THREE.CylinderGeometry(2.42, 2.42, 0.11, 96), physical(0xfff5f8, { roughness: 0.35, clearcoat: 0.4 })));
+const board = add(new THREE.Mesh(new THREE.CylinderGeometry(2.42, 2.42, 0.11, SEG), physical(0xfff5f8, { roughness: 0.35, clearcoat: 0.4 })));
 board.position.y = 0.075;
 
 /* ====== کیک ====== */
 const cakeMat = physical(0xefd6ad, { roughness: 0.62, clearcoat: 0.22, clearcoatRoughness: 0.6 });
-const cake = add(new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.01, 1.5, 96, 1), cakeMat));
+const cake = add(new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.01, 1.5, SEG, 1), cakeMat));
 cake.position.y = 0.88;
 
 const creamMat = physical(0xfff8e8, { roughness: 0.28, clearcoat: 1.0, clearcoatRoughness: 0.18 });
 
-// لبهٔ خامه روی کیک
-const creamCap = add(new THREE.Mesh(new THREE.CylinderGeometry(2.03, 2.03, 0.3, 96), creamMat));
+// خامهٔ روی کیک
+const creamCap = add(new THREE.Mesh(new THREE.CylinderGeometry(2.03, 2.03, 0.3, SEG), creamMat));
 creamCap.position.y = 1.48;
-const creamLip = add(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.16, 24, 96), creamMat));
+const creamLip = add(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.16, COARSE ? 12 : 24, SEG), creamMat));
 creamLip.rotation.x = Math.PI / 2;
 creamLip.position.y = 1.6;
 
-// چکه‌های خامه
-for (let i = 0; i < 13; i++) {
-  const a = (i / 13) * Math.PI * 2 + 0.4;
-  const len = 0.55 + ((i * 47) % 10) * 0.055;
-  const drip = add(new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 24), creamMat));
-  drip.scale.set(1, 1, len * 2.1);
-  drip.position.set(Math.cos(a) * 2.005, 1.6 - len * 0.1, Math.sin(a) * 2.005);
-  drip.lookAt(0, 1.6 - len * 0.1, 0);
+// چکه‌های خامه با طول‌های متفاوت
+const dripLens = [0.5, 0.95, 0.65, 1.25, 0.55, 0.85, 0.7, 1.1, 0.6, 0.9, 0.48, 1.02, 0.78, 0.62, 0.88, 0.58, 1.15];
+for (let i = 0; i < dripLens.length; i++) {
+  const a = (i / dripLens.length) * Math.PI * 2 + 0.35;
+  const len = dripLens[i];
+  const w = 0.13 + (i % 3) * 0.022;
+  const drip = add(new THREE.Mesh(new THREE.SphereGeometry(w, COARSE ? 12 : 24, COARSE ? 10 : 24), creamMat));
+  drip.scale.set(1, 1, len * 2.15);
+  const cx = Math.cos(a) * 2.0, cz = Math.sin(a) * 2.0;
+  const yy = 1.62 - len * 0.11;
+  drip.position.set(cx, yy, cz);
+  drip.lookAt(0, yy, 0);
   drip.rotateX(Math.PI / 2);
-  const drop = add(new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 24), creamMat));
-  drop.position.set(Math.cos(a) * 2.005, 1.6 - len * 0.44, Math.sin(a) * 2.005);
-  drop.scale.set(1, 1.15, 1);
+  const drop = add(new THREE.Mesh(new THREE.SphereGeometry(w * 0.96, COARSE ? 12 : 24, COARSE ? 10 : 24), creamMat));
+  drop.position.set(cx, 1.62 - len * 0.46, cz);
+  drop.scale.set(1, 1.12, 1);
 }
 
-// خامه‌های قله‌ای روی کیک
+// خامه‌های قله‌ای
 function meringue(x, z, s, col) {
-  const m = add(new THREE.Mesh(new THREE.ConeGeometry(0.16 * s, 0.26 * s, 28), physical(col || 0xfffbf4, { roughness: 0.32, clearcoat: 0.7 })));
+  const m = add(new THREE.Mesh(new THREE.ConeGeometry(0.16 * s, 0.26 * s, COARSE ? 16 : 28), physical(col || 0xfffbf4, { roughness: 0.3, clearcoat: 0.8 })));
   m.position.set(x, 1.78, z);
   return m;
 }
-meringue(0, 0.72, 1.15);
-meringue(0.55, 0.42, 0.9);
-meringue(-0.55, 0.42, 0.9);
+meringue(0, 0.72, 1.2);
+meringue(0.55, 0.42, 0.95);
+meringue(-0.55, 0.42, 0.95);
 
 // ماکارون‌ها
 function macaron(x, z, col, rot) {
   const g = new THREE.Group();
-  const top = add(new THREE.Mesh(new THREE.SphereGeometry(0.175, 28, 20, 0, Math.PI * 2, 0, Math.PI / 2), physical(col, { roughness: 0.55, clearcoat: 0.25 })), g);
+  const top = add(new THREE.Mesh(new THREE.SphereGeometry(0.175, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), physical(col, { roughness: 0.55, clearcoat: 0.25 })), g);
   top.scale.set(1, 0.62, 1);
-  const bot = add(new THREE.Mesh(new THREE.SphereGeometry(0.175, 28, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), physical(col, { roughness: 0.55, clearcoat: 0.25 })), g);
+  const bot = add(new THREE.Mesh(new THREE.SphereGeometry(0.175, 20, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), physical(col, { roughness: 0.55, clearcoat: 0.25 })), g);
   bot.scale.set(1, 0.62, 1);
-  const fill = add(new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.075, 28), standard(0xfff4e8, { roughness: 0.6 })), g);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.075, 20), standard(0xfff4e8, { roughness: 0.6 })), g);
   bot.position.y = -0.085;
   top.position.y = 0.085;
   g.position.set(x, 1.84, z);
   g.rotation.y = rot || 0;
   g.rotation.z = 0.06;
+  world.add(g);
   return g;
 }
 macaron(1.15, 0.55, 0xf7b9d0, 0.4);
@@ -178,17 +184,85 @@ macaron(-1.15, 0.55, 0xd9c4f2, -0.4);
 macaron(1.35, -0.35, 0xfff0c7, 0.8);
 macaron(-1.35, -0.35, 0xcfe2f8, -0.8);
 macaron(0.25, -1.05, 0xf9c6d8, 0.2);
-macaron(-0.75, -0.85, 0xfff0c7, -0.2);
 
-// پولک‌های رنگی روی کیک
-const spCols = [0xff9cc0, 0xb7a0ee, 0xffd166, 0x8fd3ff, 0xfffaf0];
-for (let i = 0; i < 42; i++) {
-  const a = Math.random() * Math.PI * 2;
-  const r = 0.35 + Math.random() * 1.55;
-  const m = add(new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.07, 4, 8), standard(spCols[i % 5], { roughness: 0.4 })));
-  m.position.set(Math.cos(a) * r, 1.655, Math.sin(a) * r);
-  m.rotation.set(Math.PI / 2, 0, Math.random() * 3);
+// آلبالوهای براق
+function cherry(x, z) {
+  const g = new THREE.Group();
+  const b = add(new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 14), physical(0xd6284a, { roughness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.1 })), g);
+  b.scale.set(1, 1.08, 1);
+  const st = add(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.26, 8), standard(0x5b7a3a, { roughness: 0.7 })), g);
+  st.position.set(0.035, 0.2, 0.02);
+  st.rotation.z = -0.35;
+  g.position.set(x, 1.9, z);
+  world.add(g);
 }
+cherry(-0.75, -0.6);
+cherry(0.85, 0.1);
+cherry(-0.15, 1.15);
+
+// رزت‌های خامه‌ای دور تا دور روی کیک
+function rosette(x, z, col) {
+  const g = new THREE.Group();
+  const m = physical(col || 0xfffaf2, { roughness: 0.3, clearcoat: 0.9 });
+  for (let k = 0; k < 3; k++) {
+    const s = 0.13 - k * 0.028;
+    const o = add(new THREE.Mesh(new THREE.SphereGeometry(s, 14, 10), m), g);
+    o.position.y = k * 0.065;
+    o.scale.set(1, 0.8, 1);
+  }
+  g.position.set(x, 1.72, z);
+  world.add(g);
+  return g;
+}
+const roseCols = [0xfffaf2, 0xffd7e3, 0xfff1c9];
+for (let i = 0; i < 9; i++) {
+  const a = (i / 9) * Math.PI * 2 + 0.15;
+  rosette(Math.cos(a) * 1.62, Math.sin(a) * 1.62, roseCols[i % 3]);
+}
+
+// پولک‌های رنگی (یک draw call)
+const spCols = [0xff9cc0, 0xb7a0ee, 0xffd166, 0x8fd3ff, 0xfffaf0];
+const sprGeo = new THREE.CapsuleGeometry(0.022, 0.07, 3, 6);
+const sprMesh = new THREE.InstancedMesh(sprGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, envMapIntensity: 0.4 }), 46);
+const dummy = new THREE.Object3D();
+const tmpC = new THREE.Color();
+for (let i = 0; i < 46; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const r = 0.32 + Math.random() * 1.2;
+  dummy.position.set(Math.cos(a) * r, 1.655, Math.sin(a) * r);
+  dummy.rotation.set(Math.PI / 2, 0, Math.random() * 3);
+  dummy.scale.setScalar(0.85 + Math.random() * 0.4);
+  dummy.updateMatrix();
+  sprMesh.setMatrixAt(i, dummy.matrix);
+  tmpC.set(spCols[i % 5]);
+  sprMesh.setColorAt(i, tmpC);
+}
+sprMesh.instanceMatrix.needsUpdate = true;
+sprMesh.instanceColor.needsUpdate = true;
+world.add(sprMesh);
+
+// مرواریدهای طلایی ریز
+const pearlGeo = new THREE.SphereGeometry(0.038, 8, 6);
+const pearlMesh = new THREE.InstancedMesh(pearlGeo, new THREE.MeshStandardMaterial({ color: 0xf2c96a, roughness: 0.25, metalness: 0.85, envMapIntensity: 0.9 }), 34);
+for (let i = 0; i < 34; i++) {
+  const a = (i / 34) * Math.PI * 2;
+  const r = 1.82 + (i % 2) * 0.06;
+  dummy.position.set(Math.cos(a) * r, 1.71 + (i % 2) * 0.02, Math.sin(a) * r);
+  dummy.rotation.set(0, 0, 0);
+  dummy.scale.setScalar(1);
+  dummy.updateMatrix();
+  pearlMesh.setMatrixAt(i, dummy.matrix);
+}
+pearlMesh.instanceMatrix.needsUpdate = true;
+world.add(pearlMesh);
+
+// حاشیهٔ پیپینگ پایین کیک
+const basePipe = add(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.085, 12, SEG), creamMat));
+basePipe.rotation.x = Math.PI / 2;
+basePipe.position.y = 0.17;
+const basePipe2 = add(new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.04, 10, SEG), creamMat));
+basePipe2.rotation.x = Math.PI / 2;
+basePipe2.position.y = 0.32;
 
 /* ====== جعبهٔ کادو ====== */
 function makeGift(size, color, ribbonColor) {
@@ -205,12 +279,12 @@ function makeGift(size, color, ribbonColor) {
   r2.position.y = size * 0.03;
   const bow = new THREE.Group();
   for (const sx of [-1, 1]) {
-    const loop = add(new THREE.Mesh(new THREE.TorusGeometry(size * 0.2, size * 0.055, 14, 28), ribMat), bow);
+    const loop = add(new THREE.Mesh(new THREE.TorusGeometry(size * 0.2, size * 0.055, 10, 20), ribMat), bow);
     loop.position.set(sx * size * 0.2, size * 0.62, 0);
     loop.rotation.y = sx * 0.55;
     loop.scale.set(1, 0.72, 1);
   }
-  const knot = add(new THREE.Mesh(new THREE.SphereGeometry(size * 0.075, 16, 16), ribMat), bow);
+  const knot = add(new THREE.Mesh(new THREE.SphereGeometry(size * 0.075, 12, 12), ribMat), bow);
   knot.position.y = size * 0.6;
   g.add(bow);
   return g;
@@ -253,27 +327,23 @@ candlePos.forEach((p, i) => {
   const mini = makeGift(0.42, cCols[i][0], cCols[i][1]);
   mini.position.y = 0.21;
   g.add(mini);
-
-  const wax = add(new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.085, 0.46, 32), physical(0xfffbf2, { roughness: 0.4, clearcoat: 0.35 })), g);
+  const wax = add(new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.085, 0.46, 24), physical(0xfffbf2, { roughness: 0.4, clearcoat: 0.35 })), g);
   wax.position.y = 0.66;
-  const band = add(new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.087, 0.12, 32), physical(i === 1 ? 0xc7b4f3 : 0xffa9c4, { roughness: 0.5, clearcoat: 0.2 })), g);
+  const band = add(new THREE.Mesh(new THREE.CylinderGeometry(0.084, 0.087, 0.12, 24), physical(i === 1 ? 0xc7b4f3 : 0xffa9c4, { roughness: 0.5, clearcoat: 0.2 })), g);
   band.position.y = 0.63;
-  const wick = add(new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.09, 8), standard(0x5a3d2e, { roughness: 0.9 })), g);
+  const wick = add(new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.09, 6), standard(0x5a3d2e, { roughness: 0.9 })), g);
   wick.position.y = 0.93;
   wick.castShadow = false;
-
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   flame.center.set(0.5, 0.1);
   flame.scale.set(0.3, 0.52, 1);
   flame.position.set(0, 0.96, 0);
   g.add(flame);
-
   const glow = new THREE.PointLight(0xffc270, 4.5, 4.2, 2);
   glow.position.set(0, 1.06, 0);
   g.add(glow);
-
   g.position.set(p[0], p[1], p[2]);
-  g.userData = { index: i, out: false, flame, glow, basePos: g.position.clone(), blowing: 0, tilt: 0 };
+  g.userData = { index: i, out: false, flame, glow, blowing: 0, tilt: 0 };
   world.add(g);
   candles.push(g);
 });
@@ -299,6 +369,7 @@ giftDefs.forEach((d, i) => {
 
 /* ====== پاکت نامه ====== */
 const env = new THREE.Group();
+const envBase = { pos: new THREE.Vector3(0, 3.55, -0.1), rot: new THREE.Euler(-0.32, 0.15, -0.1) };
 const paper = physical(0xfff6e2, { roughness: 0.7, clearcoat: 0.08 });
 const envBody = add(new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.78, 0.035), paper), env);
 const flapShape = new THREE.Shape();
@@ -306,44 +377,35 @@ flapShape.moveTo(-0.575, 0.39);
 flapShape.lineTo(0, -0.12);
 flapShape.lineTo(0.575, 0.39);
 flapShape.closePath();
-const flap = add(new THREE.Mesh(new THREE.ExtrudeGeometry(flapShape, { depth: 0.02, bevelEnabled: false }), physical(0xfdefd0, { roughness: 0.7, clearcoat: 0.05 })), env);
-flap.position.z = 0.022;
-const seal = add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.035, 32), physical(0xef9fbb, { roughness: 0.35, clearcoat: 0.8 })), env);
+const flapGeo = new THREE.ExtrudeGeometry(flapShape, { depth: 0.02, bevelEnabled: false });
+flapGeo.translate(0, -0.39, 0);
+const envFlap = add(new THREE.Mesh(flapGeo, physical(0xfdefd0, { roughness: 0.7, clearcoat: 0.05, side: THREE.DoubleSide })), env);
+envFlap.position.set(0, 0.39, 0.022);
+const seal = add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.035, 24), physical(0xef9fbb, { roughness: 0.35, clearcoat: 0.8 })), env);
 seal.rotation.x = Math.PI / 2;
-seal.position.set(0, -0.06, 0.045);
+seal.position.set(0, -0.06, 0.125);
 const envLine = add(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.02, 0.01), standard(0xf0dcb8, { roughness: 0.6 })), env);
 envLine.position.set(0, 0.12, 0.02);
-const envLine2 = add(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.02, 0.01), standard(0xf0dcb8, { roughness: 0.6 })), env);
-envLine2.position.set(0, 0.05, 0.02);
-env.position.set(0, 3.55, -0.1);
-env.rotation.set(-0.32, 0.15, -0.1);
+envLine.visible = false;
+
+// کاغذ نامه که از پاکت بیرون می‌آد
+const letterPaper = new THREE.Group();
+const sheet = add(new THREE.Mesh(new THREE.PlaneGeometry(0.98, 1.26), physical(0xfffdf9, { roughness: 0.75, clearcoat: 0.05, side: THREE.DoubleSide })), letterPaper);
+for (let i = 0; i < 5; i++) {
+  const ln = add(new THREE.Mesh(new THREE.PlaneGeometry(i === 4 ? 0.4 : 0.62 - (i % 2) * 0.12, 0.028), new THREE.MeshBasicMaterial({ color: 0xf0c9b8 })), letterPaper);
+  ln.position.set(0, 0.36 - i * 0.16, 0.004);
+  ln.castShadow = false;
+}
+letterPaper.position.set(0, -0.12, 0.06);
+letterPaper.visible = false;
+env.add(letterPaper);
+
+env.position.copy(envBase.pos);
+env.rotation.copy(envBase.rot);
 world.add(env);
 
-/* ====== کاغذرنگی و ستاره ====== */
-const confN = 150;
-const confGeo = new THREE.BufferGeometry();
-const confPos = new Float32Array(confN * 3);
-const confSp = [];
-const confArr = new Float32Array(confN);
-for (let i = 0; i < confN; i++) {
-  confPos[i * 3] = (Math.random() - 0.5) * 11;
-  confPos[i * 3 + 1] = 1 + Math.random() * 7;
-  confPos[i * 3 + 2] = (Math.random() - 0.5) * 6;
-  confSp.push(0.002 + Math.random() * 0.004);
-  confArr[i] = Math.random() * 6.28;
-}
-confGeo.setAttribute("position", new THREE.BufferAttribute(confPos, 3));
+/* ====== ستاره‌ها و کاغذرنگی ====== */
 const palette = [0xffd166, 0xffb6cf, 0xffffff, 0xb9d8ff, 0xf4b8de];
-const confMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.11, 0.07, 0.008), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, side: THREE.DoubleSide }), confN);
-confMesh.frustumCulled = false;
-const dummy = new THREE.Object3D();
-const cTmp = new THREE.Color();
-for (let i = 0; i < confN; i++) {
-  cTmp.set(palette[i % 5]);
-  confMesh.setColorAt(i, cTmp);
-}
-confMesh.instanceColor.needsUpdate = true;
-world.add(confMesh);
 
 function starShape() {
   const s = new THREE.Shape();
@@ -356,21 +418,35 @@ function starShape() {
   s.closePath();
   return new THREE.ShapeGeometry(s);
 }
-const starGeo = starShape();
-const paperStars = [];
-for (let i = 0; i < 26; i++) {
-  const m = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: palette[i % 5], side: THREE.DoubleSide, transparent: true, opacity: 0.95 }));
+const STAR_N = COARSE ? 14 : 22;
+const starMesh = new THREE.InstancedMesh(starShape(), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.95 }), STAR_N);
+const starPos = [];
+for (let i = 0; i < STAR_N; i++) {
   const a = Math.random() * Math.PI * 2;
   const r = 2.7 + Math.random() * 2.2;
-  m.position.set(Math.cos(a) * r, 1.2 + Math.random() * 3.7, Math.sin(a) * r - 0.7);
-  m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
-  m.scale.setScalar(0.75 + Math.random() * 0.85);
-  m.userData = { phase: i * 0.9, baseY: m.position.y, sp: 0.35 + Math.random() * 0.45 };
-  world.add(m);
-  paperStars.push(m);
+  starPos.push({ x: Math.cos(a) * r, y: 1.2 + Math.random() * 3.7, z: Math.sin(a) * r - 0.7, phase: i * 0.9, sp: 0.35 + Math.random() * 0.45, sc: 0.75 + Math.random() * 0.75, r0: Math.random() * 3, r1: Math.random() * 3 });
+  tmpC.set(palette[i % 5]);
+  starMesh.setColorAt(i, tmpC);
 }
+starMesh.instanceColor.needsUpdate = true;
+starMesh.frustumCulled = false;
+world.add(starMesh);
 
-/* ====== باد، دود و جرقه ====== */
+const confN = COARSE ? 70 : 140;
+const confPos = [];
+const confState = [];
+const confMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.11, 0.07, 0.008), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, side: THREE.DoubleSide }), confN);
+confMesh.frustumCulled = false;
+for (let i = 0; i < confN; i++) {
+  confPos.push({ x: (Math.random() - 0.5) * 11, y: 1 + Math.random() * 7, z: (Math.random() - 0.5) * 6 });
+  confState.push(0.05 + Math.random() * 0.07);
+  tmpC.set(palette[i % 5]);
+  confMesh.setColorAt(i, tmpC);
+}
+confMesh.instanceColor.needsUpdate = true;
+world.add(confMesh);
+
+/* ====== دود ====== */
 const smokeTex = (function () {
   const c = document.createElement("canvas");
   c.width = 64; c.height = 64;
@@ -384,12 +460,13 @@ const smokeTex = (function () {
   return new THREE.CanvasTexture(c);
 })();
 const puffs = [];
-function spawnSmoke(pos, color) {
-  for (let k = 0; k < 12; k++) {
-    const mat = new THREE.SpriteMaterial({ map: smokeTex, color: color || 0xe9e2ee, transparent: true, opacity: 0.55, depthWrite: false });
+function spawnSmoke(pos) {
+  const n = COARSE ? 7 : 12;
+  for (let k = 0; k < n; k++) {
+    const mat = new THREE.SpriteMaterial({ map: smokeTex, color: 0xe9e2ee, transparent: true, opacity: 0.55, depthWrite: false });
     const sp = new THREE.Sprite(mat);
     sp.position.copy(pos);
-    sp.position.x += (Math.random() - 0.5) * 0.15;
+    sp.position.x += (Math.random() - 0.5) * 0.12;
     sp.position.y += 0.15 + Math.random() * 0.1;
     sp.scale.setScalar(0.22 + Math.random() * 0.2);
     sp.userData = { vx: (Math.random() - 0.5) * 0.006, vy: 0.007 + Math.random() * 0.01, life: 1, grow: 0.004 + Math.random() * 0.005 };
@@ -398,31 +475,11 @@ function spawnSmoke(pos, color) {
   }
 }
 
-// رشته‌های باد
-const windMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending });
-const winds = [];
-for (let i = 0; i < 3; i++) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.035), windMat.clone());
-  m.visible = false;
-  m.userData = { t: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), dur: 0.42, arc: 0.35 + i * 0.12, off: (i - 1) * 0.16 };
-  world.add(m);
-  winds.push(m);
-}
-function blowWind(target) {
-  winds.forEach((w) => {
-    w.visible = true;
-    w.userData.t = 0;
-    w.userData.from.set(target.x - 4.2, target.y + 0.55 + w.userData.off * 0.4, target.z + 0.2);
-    w.userData.to.set(target.x, target.y + 0.98, target.z);
-  });
-}
-
 /* ====== تعامل ====== */
 const ray = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let blown = 0;
 let targetRotY = 0, targetRotX = 0;
-
 window.addEventListener("pointermove", (e) => {
   targetRotY = (e.clientX / window.innerWidth - 0.5) * 0.55;
   targetRotX = (e.clientY / window.innerHeight - 0.5) * 0.22;
@@ -442,7 +499,6 @@ canvas.addEventListener("pointerdown", (e) => {
   const g = findCandle(hits[0].object);
   if (!g || g.userData.out || g.userData.blowing > 0) return;
   g.userData.blowing = 0.001;
-  blowWind(g.position);
 });
 
 function extinguish(g) {
@@ -452,7 +508,7 @@ function extinguish(g) {
   g.userData.glow.intensity = 0;
   spawnSmoke(new THREE.Vector3(g.position.x, g.position.y + 0.98, g.position.z));
   blown++;
-  if (blown >= 3) setTimeout(showLetter, 1600);
+  if (blown >= 3) setTimeout(showLetter, 1500);
 }
 
 /* ====== پنل‌ها ====== */
@@ -467,7 +523,7 @@ function showPanel(icon, title, text, cb) {
   panelIcon.textContent = icon;
   panelTitle.textContent = title;
   panelText.textContent = text;
-  panelBtn.textContent = "ادامه";
+  panelBtn.textContent = "ادغام";
   panelCb = cb || null;
   overlay.classList.remove("hidden");
 }
@@ -478,66 +534,59 @@ panelBtn.addEventListener("click", () => {
   if (cb) cb();
 });
 
+/* ====== انیمیشن پاکت: می‌آد جلو، باز می‌شه، نامه بیرون می‌آد ====== */
 let letterShown = false;
+let envAnim = null;
 function showLetter() {
   if (letterShown) return;
   letterShown = true;
-  const intro = document.getElementById("envIntro");
-  intro.classList.remove("hidden", "leave");
-  const wrap = intro.querySelector(".envWrap");
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => intro.classList.add("on"));
-  });
-  setTimeout(() => wrap.classList.add("open"), 650);
-  setTimeout(() => intro.classList.add("leave"), 1850);
-  setTimeout(() => {
-    intro.classList.add("hidden");
-    wrap.classList.remove("open");
-    intro.classList.remove("on", "leave");
-    showPanel("💌", "نامه‌ای برای " + CONFIG.name, CONFIG.letter, () => openAlbum());
-  }, 2150);
+  const lookPoint = new THREE.Vector3(0, camera.position.y * 0.55 + 0.15, 0);
+  const dist = camera.position.distanceTo(lookPoint);
+  const a = camera.aspect;
+  const frac = a < 0.75 ? 0.7 : 0.34;
+  const d = 1.15 / (frac * 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * a);
+  const target = camera.position.clone().lerp(lookPoint, Math.min(d / dist, 0.95));
+  envAnim = {
+    t: 0,
+    fromPos: env.position.clone(),
+    toPos: target,
+    fromRot: env.rotation.clone(),
+    paperStart: -0.12
+  };
+  letterPaper.visible = false;
+  envFlap.rotation.x = 0;
 }
 
-/* ====== آلبوم ====== */
-const albumEl = document.getElementById("album");
-const captionEl = document.getElementById("caption");
-const dotsEl = document.getElementById("dots");
-let albumIdx = 0;
-const slides = CONFIG.photos.length ? CONFIG.photos : [{ src: "", caption: "" }];
+function easeInOut(k) {
+  return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+}
 
-function renderAlbum() {
-  const s = slides[albumIdx];
-  const cur = document.getElementById("photo");
-  if (s.src && cur.tagName === "IMG" && cur.getAttribute("src") === s.src) {
-    // همان عکس
-  } else if (s.src) {
+/* ====== آلبوم: همهٔ عکس‌ها پخش روی صفحه ====== */
+const albumEl = document.getElementById("album");
+const collage = document.getElementById("collage");
+const spots = ["c1", "c2", "c3", "c4", "c5"];
+function buildAlbum() {
+  collage.innerHTML = "";
+  CONFIG.photos.forEach((p, i) => {
+    const fig = document.createElement("figure");
+    fig.className = "polaroid " + (spots[i] || "c1");
+    fig.style.animationDelay = (-i * 0.9) + "s";
+    fig.style.zIndex = 5 + i;
+    const tape = document.createElement("span");
+    tape.className = "tape";
     const img = document.createElement("img");
-    img.id = "photo";
+    img.src = p.src;
     img.alt = "خاطره";
-    img.src = s.src;
-    cur.replaceWith(img);
-  }
-  captionEl.textContent = s.caption || "";
-  dotsEl.innerHTML = "";
-  slides.forEach((_, i) => {
-    const d = document.createElement("span");
-    if (i === albumIdx) d.className = "on";
-    dotsEl.appendChild(d);
+    const cap = document.createElement("figcaption");
+    cap.textContent = p.caption || "";
+    fig.append(tape, img, cap);
+    collage.appendChild(fig);
   });
 }
 function openAlbum() {
-  albumIdx = 0;
   albumEl.classList.remove("hidden");
-  renderAlbum();
+  if (!collage.children.length) buildAlbum();
 }
-document.getElementById("next").addEventListener("click", () => {
-  albumIdx = (albumIdx + 1) % slides.length;
-  renderAlbum();
-});
-document.getElementById("prev").addEventListener("click", () => {
-  albumIdx = (albumIdx - 1 + slides.length) % slides.length;
-  renderAlbum();
-});
 document.getElementById("closeAlbum").addEventListener("click", () => {
   albumEl.classList.add("hidden");
 });
@@ -549,11 +598,17 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
 
-  world.rotation.y += (targetRotY - world.rotation.y) * 0.04 + dt * 0.05;
-  world.rotation.x += (targetRotX - world.rotation.x) * 0.04;
+  const anim = envAnim;
+  if (anim) {
+    world.rotation.y += (0 - world.rotation.y) * 0.08;
+    world.rotation.x += (0 - world.rotation.x) * 0.08;
+  } else {
+    world.rotation.y += (targetRotY - world.rotation.y) * 0.04 + dt * 0.05;
+    world.rotation.x += (targetRotX - world.rotation.x) * 0.04;
+  }
   world.position.y = Math.sin(t * 0.9) * 0.045;
 
-  // شمع‌ها: شعله، باد، خاموش شدن
+  // شمع‌ها
   candles.forEach((g, i) => {
     const u = g.userData;
     if (!u.out) {
@@ -561,7 +616,6 @@ function animate() {
       if (u.blowing > 0) {
         u.blowing += dt;
         const k = Math.min(u.blowing / 0.42, 1);
-        // شعله با باد خم می‌شود و کوچک می‌شود
         f.scale.set(0.3 * (1 - k * 0.85), 0.52 * (1 - k * 0.75), 1);
         f.position.x = Math.sin(u.blowing * 34) * 0.06 * k + k * 0.05;
         u.glow.intensity = 4.5 * (1 - k);
@@ -573,27 +627,6 @@ function animate() {
         u.glow.intensity = 4.3 + Math.sin(t * 14 + i * 2) * 0.8;
       }
     }
-  });
-
-  // باد
-  winds.forEach((w) => {
-    if (!w.visible) return;
-    const u = w.userData;
-    u.t += dt;
-    const k = u.t / u.dur;
-    if (k >= 1.15) {
-      w.visible = false;
-      w.material.opacity = 0;
-      return;
-    }
-    const kk = Math.min(k, 1);
-    const e = 1 - Math.pow(1 - kk, 2.2);
-    w.position.lerpVectors(u.from, u.to, e);
-    w.position.y += Math.sin(kk * Math.PI) * u.arc;
-    w.position.z += u.off;
-    w.lookAt(camera.position);
-    w.rotation.z += 0.35 * (1 - e) + 0.1;
-    w.material.opacity = Math.sin(Math.min(k, 1) * Math.PI) * 0.85;
   });
 
   // دود
@@ -621,38 +654,75 @@ function animate() {
     b.rotation.z = Math.sin(t * 0.6 + u.phase) * 0.08;
   });
 
-  // پاکت
-  env.position.y = 3.55 + Math.sin(t * 0.95) * 0.17;
-  env.rotation.z = -0.1 + Math.sin(t * 0.7) * 0.08;
-  env.rotation.y = 0.15 + Math.sin(t * 0.5) * 0.16;
+  // پاکت: شناور یا انیمیشن نامه
+  if (anim) {
+    anim.t += dt;
+    const T = 2.1;
+    const p = Math.min(anim.t / T, 1);
+    const kMove = easeInOut(Math.min(p / 0.48, 1));
+    env.position.lerpVectors(anim.fromPos, anim.toPos, kMove);
+    env.rotation.set(
+      anim.fromRot.x * (1 - kMove),
+      anim.fromRot.y * (1 - kMove),
+      anim.fromRot.z * (1 - kMove)
+    );
+    // باز شدن در پاکت
+    const kOpen = easeInOut(Math.min(Math.max((p - 0.42) / 0.28, 0), 1));
+    envFlap.rotation.x = -2.45 * kOpen;
+    seal.visible = kOpen < 0.15;
+    // بیرون آمدن نامه
+    if (p > 0.6) {
+      letterPaper.visible = true;
+      const kOut = easeInOut(Math.min((p - 0.6) / 0.4, 1));
+      letterPaper.position.y = anim.paperStart + kOut * 0.92;
+      letterPaper.scale.setScalar(1 + kOut * 0.22);
+    }
+    if (p >= 1) {
+      envAnim = null;
+      // برگرداندن پاکت به جای اولش تا پشت نامه قشنگ بمونه
+      env.position.copy(envBase.pos);
+      env.rotation.copy(envBase.rot);
+      envFlap.rotation.x = 0;
+      seal.visible = true;
+      letterPaper.visible = false;
+      showPanel("💌", "نامه‌ای برای " + CONFIG.name, CONFIG.letter, () => openAlbum());
+    }
+  } else {
+    env.position.y = envBase.pos.y + Math.sin(t * 0.95) * 0.17;
+    env.rotation.z = envBase.rot.z + Math.sin(t * 0.7) * 0.08;
+    env.rotation.y = envBase.rot.y + Math.sin(t * 0.5) * 0.16;
+  }
 
   // ستاره‌ها
-  paperStars.forEach((m) => {
-    const u = m.userData;
-    m.position.y = u.baseY + Math.sin(t * u.sp + u.phase) * 0.17;
-    m.rotation.y = t * 0.3 + u.phase;
-    m.rotation.z = Math.sin(t * 0.45 + u.phase) * 0.4;
-  });
+  for (let i = 0; i < STAR_N; i++) {
+    const s = starPos[i];
+    dummy.position.set(s.x, s.y + Math.sin(t * s.sp + s.phase) * 0.17, s.z);
+    dummy.rotation.set(s.r0 + t * 0.25, s.r1 + t * 0.3, Math.sin(t * 0.45 + s.phase) * 0.4);
+    dummy.scale.setScalar(s.sc);
+    dummy.updateMatrix();
+    starMesh.setMatrixAt(i, dummy.matrix);
+  }
+  starMesh.instanceMatrix.needsUpdate = true;
 
   // کاغذرنگی‌ها
   for (let i = 0; i < confN; i++) {
-    confPos[i * 3 + 1] -= confSp[i] * 60 * dt;
-    if (confPos[i * 3 + 1] < -0.4) {
-      confPos[i * 3 + 1] = 7.5;
-      confPos[i * 3] = (Math.random() - 0.5) * 11;
+    const c = confPos[i];
+    c.y -= confState[i] * dt;
+    if (c.y < -0.4) {
+      c.y = 7.5;
+      c.x = (Math.random() - 0.5) * 11;
     }
-    confPos[i * 3] += Math.sin(t * 1.1 + i) * 0.0025;
-    dummy.position.set(confPos[i * 3], confPos[i * 3 + 1], confPos[i * 3 + 2]);
-    dummy.rotation.set(t * 1.4 + confArr[i], t * 1.1 + confArr[i], t * 0.8 + i);
+    c.x += Math.sin(t * 1.1 + i) * 0.0025;
+    dummy.position.set(c.x, c.y, c.z);
+    dummy.rotation.set(t * 1.4 + i, t * 1.1 + i, t * 0.8 + i);
+    dummy.scale.setScalar(1);
     dummy.updateMatrix();
     confMesh.setMatrixAt(i, dummy.matrix);
   }
-  confGeo.attributes.position.needsUpdate = true;
   confMesh.instanceMatrix.needsUpdate = true;
 
   renderer.render(scene, camera);
 }
 animate();
 
-window.__dbg = { candles, camera, world };
 window.addEventListener("resize", fitCamera);
