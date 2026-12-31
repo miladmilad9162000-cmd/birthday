@@ -478,8 +478,22 @@ panelBtn.addEventListener("click", () => {
   if (cb) cb();
 });
 
+let letterShown = false;
 function showLetter() {
-  showPanel("💌", "نامه‌ای برای " + CONFIG.name, CONFIG.letter, () => openAlbum());
+  if (letterShown) return;
+  letterShown = true;
+  const intro = document.getElementById("envIntro");
+  intro.classList.remove("hidden", "leave");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => intro.classList.add("on"));
+  });
+  setTimeout(() => intro.classList.add("open"), 700);
+  setTimeout(() => intro.classList.add("leave"), 1750);
+  setTimeout(() => {
+    intro.classList.add("hidden");
+    intro.classList.remove("on", "open", "leave");
+    showPanel("💌", "نامه‌ای برای " + CONFIG.name, CONFIG.letter, () => openAlbum());
+  }, 2150);
 }
 
 /* ====== آلبوم ====== */
