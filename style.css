@@ -42,4 +42,4 @@ html,body{height:100%;overflow:hidden;font-family:Tahoma,"Segoe UI",sans-serif;b
 .dots span.on{background:#e39b3c;box-shadow:0 0 10px #e39b3c}
 @media(max-width:600px){#topbar .name{font-size:34px}#topbar .age{font-size:18px}#hint{font-size:13px;bottom:56px}#overlay{padding:12px}.panel{padding:20px 16px}.panel p{font-size:15px;line-height:1.95}.album-head{font-size:22px}.stage{width:100%;gap:6px}.nav{width:38px;height:60px;font-size:30px}.caption{font-size:15px}}
 
-#photoBox:not(.cover) #cakeImg{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%)}
+#photoBox:not(.cover) #cakeImg{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 24%,#000 76%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 24%,#000 76%,transparent 100%)}
