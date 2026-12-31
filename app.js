@@ -262,7 +262,7 @@ const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 24), M(
 seal.rotation.x = Math.PI / 2;
 seal.position.set(0, -0.08, 0.06);
 env.add(seal);
-env.position.set(0, 3.9, -0.1);
+env.position.set(0, 3.25, -0.1);
 env.rotation.set(-0.35, 0.15, -0.12);
 world.add(env);
 
@@ -495,7 +495,7 @@ function animate() {
     b.rotation.x = Math.sin(t * 0.7 + b.userData.phase) * 0.18;
   });
 
-  env.position.y = 3.9 + Math.sin(t * 0.9) * 0.18;
+  env.position.y = 3.25 + Math.sin(t * 0.9) * 0.15;
   env.rotation.z = -0.12 + Math.sin(t * 0.7) * 0.07;
   env.rotation.y = 0.15 + Math.sin(t * 0.5) * 0.12;
 
