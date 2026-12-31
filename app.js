@@ -48,12 +48,12 @@ function layoutCake() {
 
     const fx = ox + (dw * flameSpots[i].x) / 100;
     const fy = oy + (dh * flameSpots[i].y) / 100;
-    const P = dw * 0.19;
+    const P = dw * 0.135;
     const patch = b.querySelector(".patch");
     patch.style.width = P + "px";
     patch.style.height = P + "px";
-    patch.style.left = fx - cx - P / 2 + "px";
-    patch.style.top = fy - cy - P / 2 + "px";
+    patch.style.left = fx - cx + S / 2 - P / 2 + "px";
+    patch.style.top = fy - cy + S / 2 - P / 2 + "px";
     patch.style.backgroundSize = dw + "px " + dh + "px";
     const shiftX = dw * 0.07, shiftY = dh * 0.012;
     patch.style.backgroundPosition = (P / 2 - (fx + shiftX)) + "px " + (P / 2 - (fy + shiftY)) + "px";
