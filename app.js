@@ -393,7 +393,7 @@ for (let i = 0; i < 5; i++) {
   ln.position.set(0, 0.36 - i * 0.16, 0.004);
   ln.castShadow = false;
 }
-letterPaper.position.set(0, -0.12, 0.06);
+letterPaper.position.set(0, -0.3, -0.005);
 letterPaper.visible = false;
 env.add(letterPaper);
 
@@ -537,10 +537,10 @@ let envAnim = null;
 function showLetter() {
   if (letterShown) return;
   letterShown = true;
-  const lookPoint = new THREE.Vector3(0, camera.position.y * 0.55 + 0.15, 0);
+  const lookPoint = new THREE.Vector3(0, camera.position.y * 0.58 + 0.2, 0);
   const dist = camera.position.distanceTo(lookPoint);
   const a = camera.aspect;
-  const frac = a < 0.75 ? 0.7 : 0.34;
+  const frac = a < 0.75 ? 0.6 : 0.3;
   const d = 1.15 / (frac * 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * a);
   const target = camera.position.clone().lerp(lookPoint, Math.min(d / dist, 0.95));
   envAnim = {
@@ -548,7 +548,7 @@ function showLetter() {
     fromPos: env.position.clone(),
     toPos: target,
     fromRot: env.rotation.clone(),
-    paperStart: -0.12
+    paperStart: -0.3
   };
   letterPaper.visible = false;
   envFlap.rotation.x = 0;
@@ -666,13 +666,13 @@ function animate() {
     // باز شدن در پاکت
     const kOpen = easeInOut(Math.min(Math.max((p - 0.42) / 0.28, 0), 1));
     envFlap.rotation.x = -2.2 * kOpen;
-    seal.visible = kOpen < 0.15;
+    seal.visible = kOpen < 0.04;
     // بیرون آمدن نامه
     if (p > 0.6) {
       letterPaper.visible = true;
       const kOut = easeInOut(Math.min((p - 0.6) / 0.4, 1));
-      letterPaper.position.y = anim.paperStart + kOut * 0.92;
-      letterPaper.scale.setScalar(1 + kOut * 0.22);
+      letterPaper.position.y = anim.paperStart + kOut * 0.95;
+      letterPaper.scale.setScalar(1 + kOut * 0.14);
     }
     if (p >= 1) {
       envAnim = null;
