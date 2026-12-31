@@ -233,7 +233,7 @@ const giftPalette = [
   [0xffd0dd, 0xf2c14e],
   [0xc4e6d6, 0xf2c14e]
 ];
-const giftPos = [[3.0, 1.15, 0.45], [-3.0, 1.05, 0.35], [2.5, 2.85, -0.9], [-2.55, 2.8, -0.85], [1.45, 2.55, 1.25], [-2.7, 0.72, 1.55]];
+const giftPos = [[3.0, 1.15, 0.45], [-3.0, 1.05, 0.35], [2.5, 2.85, -0.9], [-2.55, 2.8, -0.85], [2.05, 2.05, 1.15], [-2.7, 0.72, 1.55]];
 giftPos.forEach((p, i) => {
   const b = makeGift(0.72, giftPalette[i][0], giftPalette[i][1]);
   b.position.set(p[0], p[1], p[2]);
