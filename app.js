@@ -33,7 +33,7 @@ function layoutCake() {
   candleBtns.forEach((b, i) => {
     const cx = ox + (dw * candleSpots[i].x) / 100;
     const cy = oy + (dh * candleSpots[i].y) / 100;
-    const size = Math.max(46, dw * 0.13);
+    const size = Math.max(62, dw * 0.17);
     b.style.left = cx + "px";
     b.style.top = cy + "px";
     b.style.width = size + "px";
@@ -121,10 +121,12 @@ requestAnimationFrame(drawFx);
 
 /* ====== کج‌شدن نرم عکس با حرکت موس ====== */
 let tx = 0, ty = 0, cx = 0, cy = 0;
-window.addEventListener("pointermove", (e) => {
-  tx = (e.clientX / window.innerWidth - 0.5) * 2;
-  ty = (e.clientY / window.innerHeight - 0.5) * 2;
-});
+if (window.matchMedia("(hover: hover)").matches) {
+  window.addEventListener("pointermove", (e) => {
+    tx = (e.clientX / window.innerWidth - 0.5) * 2;
+    ty = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+}
 (function tilt() {
   cx += (tx - cx) * 0.06;
   cy += (ty - cy) * 0.06;
