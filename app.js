@@ -484,14 +484,16 @@ function showLetter() {
   letterShown = true;
   const intro = document.getElementById("envIntro");
   intro.classList.remove("hidden", "leave");
+  const wrap = intro.querySelector(".envWrap");
   requestAnimationFrame(() => {
     requestAnimationFrame(() => intro.classList.add("on"));
   });
-  setTimeout(() => intro.classList.add("open"), 700);
-  setTimeout(() => intro.classList.add("leave"), 1750);
+  setTimeout(() => wrap.classList.add("open"), 650);
+  setTimeout(() => intro.classList.add("leave"), 1850);
   setTimeout(() => {
     intro.classList.add("hidden");
-    intro.classList.remove("on", "open", "leave");
+    wrap.classList.remove("open");
+    intro.classList.remove("on", "leave");
     showPanel("💌", "نامه‌ای برای " + CONFIG.name, CONFIG.letter, () => openAlbum());
   }, 2150);
 }
