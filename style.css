@@ -2,9 +2,10 @@
 html,body{height:100%;overflow:hidden;font-family:Tahoma,"Segoe UI",sans-serif;background:#c9a6c2;color:#5b2b4d}
 #bgBlur{position:fixed;inset:-40px;background:#c9a6c2 url("cake.png") center/cover no-repeat;filter:blur(46px) saturate(1.05) brightness(1.04);transform:scale(1.15);z-index:0}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
-#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;overflow:hidden}
-#photoBox{position:relative;height:min(100vh, calc(100vw * 1184 / 880));width:min(100vw, calc(100vh * 880 / 1184));transform-style:preserve-3d;will-change:transform}
-#cakeImg{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#stage{position:fixed;inset:0;z-index:1;overflow:hidden}
+#photoBox.cover #cakeImg{object-fit:cover}
+#photoBox{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+#cakeImg{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .candle{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:3}
 .candle .halo{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,224,150,.55) 0%,rgba(255,210,140,.22) 42%,rgba(255,210,140,0) 70%);animation:flick 2.4s ease-in-out infinite;transition:opacity .35s}
 .candle .halo::after{content:"";position:absolute;inset:18%;border-radius:50%;border:1.5px dashed rgba(255,245,220,.75);opacity:.75}

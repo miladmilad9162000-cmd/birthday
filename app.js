@@ -22,10 +22,30 @@ const candleSpots = [
   { x: 62.2, y: 46.0 }
 ];
 const candleBtns = [...document.querySelectorAll(".candle")];
-candleBtns.forEach((b, i) => {
-  b.style.left = candleSpots[i].x + "%";
-  b.style.top = candleSpots[i].y + "%";
-});
+const IMG_W = 880, IMG_H = 1184;
+function layoutCake() {
+  const box = photoBox.getBoundingClientRect();
+  const cover = box.width / box.height < 0.8;
+  photoBox.classList.toggle("cover", cover);
+  const s = cover ? Math.max(box.width / IMG_W, box.height / IMG_H) : Math.min(box.width / IMG_W, box.height / IMG_H);
+  const dw = IMG_W * s, dh = IMG_H * s;
+  const ox = (box.width - dw) / 2, oy = (box.height - dh) / 2;
+  candleBtns.forEach((b, i) => {
+    const cx = ox + (dw * candleSpots[i].x) / 100;
+    const cy = oy + (dh * candleSpots[i].y) / 100;
+    const size = Math.max(46, dw * 0.13);
+    b.style.left = cx + "px";
+    b.style.top = cy + "px";
+    b.style.width = size + "px";
+    b.dataset.fx = candleSpots[i].x;
+    b.dataset.fy = candleSpots[i].y;
+    b.dataset.ox = ox; b.dataset.oy = oy; b.dataset.dw = dw; b.dataset.dh = dh;
+  });
+}
+
+const photoBox = document.getElementById("photoBox");
+layoutCake();
+window.addEventListener("resize", layoutCake);
 
 /* ====== بوم جلوه‌ها (دود و برق) ====== */
 const fx = document.getElementById("fx");
@@ -53,10 +73,12 @@ for (let i = 0; i < 26; i++) {
   });
 }
 function flameScreenPos(i) {
-  const box = document.getElementById("photoBox").getBoundingClientRect();
+  const box = photoBox.getBoundingClientRect();
+  const b = candleBtns[i];
+  const s = parseFloat(b.dataset.dw) / IMG_W;
   return {
-    x: box.left + (box.width * candleSpots[i].x) / 100,
-    y: box.top + (box.height * (candleSpots[i].y - 3.2)) / 100
+    x: box.left + parseFloat(b.dataset.ox) + parseFloat(b.dataset.dw) * candleSpots[i].x / 100,
+    y: box.top + parseFloat(b.dataset.oy) + parseFloat(b.dataset.dh) * (candleSpots[i].y - 3.4) / 100
   };
 }
 function puff(i) {
@@ -98,7 +120,6 @@ function drawFx(t) {
 requestAnimationFrame(drawFx);
 
 /* ====== کج‌شدن نرم عکس با حرکت موس ====== */
-const photoBox = document.getElementById("photoBox");
 let tx = 0, ty = 0, cx = 0, cy = 0;
 window.addEventListener("pointermove", (e) => {
   tx = (e.clientX / window.innerWidth - 0.5) * 2;
