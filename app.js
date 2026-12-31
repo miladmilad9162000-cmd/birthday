@@ -638,4 +638,5 @@ function animate() {
 }
 animate();
 
+window.__dbg = { candles, camera, world };
 window.addEventListener("resize", fitCamera);
