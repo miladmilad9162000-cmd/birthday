@@ -215,18 +215,6 @@ function rosette(x, z, s, mat) {
   m.position.set(x, 1.65, z);
   return m;
 }
-const rCols = [
-  [1.72, 0.2, creamMat],
-  [1.72, 0.98, blushMat],
-  [1.72, 1.77, creamMat],
-  [1.72, 2.55, blushMat],
-  [1.72, 3.34, creamMat],
-  [1.72, 4.12, blushMat],
-  [1.72, 4.91, creamMat],
-  [1.72, 5.69, blushMat]
-];
-rCols.forEach(([r, a, mat]) => rosette(Math.cos(a) * r, Math.sin(a) * r, 0.9, mat));
-
 // پولک‌های شکری ریز
 const spCols = [0xffc2d6, 0xcdbcf5, 0xffe9a8, 0xbfe0fb, 0xfffaf2];
 const sprGeo = new THREE.CapsuleGeometry(0.02, 0.055, 3, 6);
@@ -269,33 +257,86 @@ macaron(-0.95, 0.72, 0xd8c6f2, -0.4);
 macaron(0.95, -0.72, 0xfff0c7, 0.8);
 macaron(-0.95, -0.72, 0xc9dff8, -0.8);
 
-// توت‌فرنگی
-const leafMat = standard(0x4c8a45, { roughness: 0.6 });
-function strawberry(x, z, s, rot) {
+// توت‌فرنگی واقعی با دانه و برگ، نوک رو به بالا
+function strawberryTexture() {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, "#e02a45");
+  grad.addColorStop(0.5, "#cf1b38");
+  grad.addColorStop(1, "#a5102a");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 16; r++) {
+    for (let k = 0; k < 14; k++) {
+      const x = (k + (r % 2) * 0.5) * 18 + 4 + Math.random() * 4;
+      const y = r * 16 + 8 + Math.random() * 3;
+      g.save();
+      g.translate(x, y);
+      g.rotate((Math.random() - 0.5) * 0.7);
+      g.fillStyle = "rgba(120,20,25,0.55)";
+      g.beginPath();
+      g.ellipse(0.8, 1.1, 1.9, 3.1, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#f6d98a";
+      g.beginPath();
+      g.ellipse(0, 0, 1.7, 2.9, 0, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "rgba(255,246,210,0.85)";
+      g.beginPath();
+      g.ellipse(-0.4, -0.7, 0.7, 1.1, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+const strawTex = strawberryTexture();
+const strawMat = COARSE
+  ? new THREE.MeshStandardMaterial({ map: strawTex, roughness: 0.32, metalness: 0, envMapIntensity: 0.7 })
+  : new THREE.MeshPhysicalMaterial({ map: strawTex, roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.22, envMapIntensity: 0.6 });
+
+function strawberry(x, y, z, s, rot, tipUp) {
   const g = new THREE.Group();
-  const pts = [];
-  for (let i = 0; i <= 12; i++) {
-    const t = i / 12;
-    const r = Math.sin(t * Math.PI) * 0.13 * (1 - 0.25 * t) * s;
-    pts.push(new THREE.Vector2(Math.max(r, 0.001), (0.16 - t * 0.3) * s));
+  // نیمرخ توت‌فرنگی: شانه‌های گرد کنار برگ، باریک شدن تا نوک
+  const prof = [];
+  const N = 24;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const r = Math.sin(Math.pow(t, 0.62) * Math.PI * 0.94) * 0.165 * (1 - 0.12 * t) + 0.012;
+    prof.push(new THREE.Vector2(Math.max(r, 0.004), 0.16 - t * 0.4));
   }
-  add(new THREE.Mesh(new THREE.LatheGeometry(pts, 20), physical(0xd92b46, { roughness: 0.3, clearcoat: 0.85, clearcoatRoughness: 0.2 })), g);
-  for (let k = 0; k < 5; k++) {
-    const lf = add(new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.09, 6), leafMat), g);
-    const a = (k / 5) * Math.PI * 2;
-    lf.position.set(Math.cos(a) * 0.06 * s, 0.14 * s, Math.sin(a) * 0.06 * s);
-    lf.rotation.z = Math.cos(a) * 1.15;
-    lf.rotation.x = -Math.sin(a) * 1.15;
-    lf.scale.set(1, 1.1, 0.45);
+  const fruit = add(new THREE.Mesh(new THREE.LatheGeometry(prof, 28), strawMat), g);
+  // برگ‌های سبز روی سر توت
+  const leafMat2 = physical(0x3f8838, { roughness: 0.55, clearcoat: 0.3 });
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2;
+    const lf = add(new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.12, 6), leafMat2), g);
+    lf.position.set(Math.cos(a) * 0.075 * s, 0.15 * s, Math.sin(a) * 0.075 * s);
+    lf.rotation.z = Math.cos(a) * 1.2;
+    lf.rotation.x = -Math.sin(a) * 1.2;
+    lf.scale.set(1, 1.15, 0.42);
   }
-  g.position.set(x, 1.78, z);
+  const st = add(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.02, 0.1, 8), physical(0x4a8a3c, { roughness: 0.6 })), g);
+  st.position.y = 0.19 * s;
+  if (tipUp) g.rotation.z = Math.PI;
+  g.scale.setScalar(s);
+  g.position.set(x, y, z);
   g.rotation.y = rot || 0;
   world.add(g);
   return g;
 }
-strawberry(0.15, 1.05, 0.95, 0.4);
-strawberry(-0.35, 1.08, 0.95, 1.3);
-strawberry(0.55, -1.05, 0.95, 2.1);
+
+// حلقهٔ توت‌فرنگی دور تا دور کیک، نوک‌ها رو به بالا
+const strawN = COARSE ? 12 : 16;
+for (let i = 0; i < strawN; i++) {
+  const a = (i / strawN) * Math.PI * 2 + 0.14;
+  strawberry(Math.cos(a) * 1.78, 1.8, Math.sin(a) * 1.78, 0.9, a + Math.PI / 2, true);
+}
 
 // آلبالو
 function cherry(x, z) {
@@ -556,8 +597,8 @@ candles.push(cSix);
 /* ====== کادوهای شناور دور کیک ====== */
 const gifts = [];
 const giftDefs = [
-  { p: [2.05, 2.55, -0.9], c: 0xc6dff8 },
-  { p: [-2.05, 2.55, -0.9], c: 0xffeec2 },
+  { p: [1.88, 2.58, 0.35], c: 0xc6dff8 },
+  { p: [-1.88, 2.58, 0.35], c: 0xffeec2 },
   { p: [1.9, 1.32, 0.85], c: 0xd6c3f3 },
   { p: [-1.9, 1.32, 0.85], c: 0xffc6d8 }
 ];
