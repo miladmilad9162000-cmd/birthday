@@ -15,11 +15,11 @@ const CONFIG = {
 const canvas = document.getElementById("scene");
 const COARSE = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 700;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, COARSE ? 1.75 : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = !COARSE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.95;
+renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -140,7 +140,7 @@ function add(mesh, parent) {
   (parent || world).add(mesh);
   return mesh;
 }
-const SEG = COARSE ? 56 : 96;
+const SEG = COARSE ? 72 : 96;
 
 /* ====== سکو ====== */
 const stage = add(new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.32, 0.34, SEG), physical(0xeba3c1, { roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 })));
@@ -173,7 +173,7 @@ lipBlush.position.y = 1.565;
 // حاشیهٔ مرواریدی دور لبه
 const pearlGeo = new THREE.SphereGeometry(0.055, 12, 10);
 const pearlMat = physical(0xfff6f0, { roughness: 0.25, clearcoat: 1.0, clearcoatRoughness: 0.15 });
-const pearlN = COARSE ? 22 : 40;
+const pearlN = COARSE ? 30 : 40;
 const pearlMesh = new THREE.InstancedMesh(pearlGeo, pearlMat, pearlN);
 const dummy = new THREE.Object3D();
 for (let i = 0; i < pearlN; i++) {
@@ -188,7 +188,7 @@ pearlMesh.instanceMatrix.needsUpdate = true;
 world.add(pearlMesh);
 
 // حاشیهٔ پایین: گلوله‌های خامه‌ریزی
-const shellN = COARSE ? 18 : 28;
+const shellN = COARSE ? 24 : 28;
 for (let i = 0; i < shellN; i++) {
   const a = (i / shellN) * Math.PI * 2;
   const sh = add(new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 10), creamMat));
@@ -230,7 +230,7 @@ rCols.forEach(([r, a, mat]) => rosette(Math.cos(a) * r, Math.sin(a) * r, 0.9, ma
 // پولک‌های شکری ریز
 const spCols = [0xffc2d6, 0xcdbcf5, 0xffe9a8, 0xbfe0fb, 0xfffaf2];
 const sprGeo = new THREE.CapsuleGeometry(0.02, 0.055, 3, 6);
-const sprN = COARSE ? 22 : 34;
+const sprN = COARSE ? 30 : 34;
 const sprMesh = new THREE.InstancedMesh(sprGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, envMapIntensity: 0.4 }), sprN);
 const tmpC = new THREE.Color();
 for (let i = 0; i < sprN; i++) {
@@ -585,7 +585,7 @@ function starShape() {
   s.closePath();
   return new THREE.ShapeGeometry(s);
 }
-const STAR_N = COARSE ? 14 : 22;
+const STAR_N = COARSE ? 18 : 22;
 const starMesh = new THREE.InstancedMesh(starShape(), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.95 }), STAR_N);
 const starPos = [];
 for (let i = 0; i < STAR_N; i++) {
@@ -599,7 +599,7 @@ starMesh.instanceColor.needsUpdate = true;
 starMesh.frustumCulled = false;
 world.add(starMesh);
 
-const confN = COARSE ? 70 : 140;
+const confN = COARSE ? 90 : 140;
 const confPos = [];
 const confState = [];
 const confMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.11, 0.07, 0.008), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, side: THREE.DoubleSide }), confN);
