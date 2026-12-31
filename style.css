@@ -64,3 +64,21 @@ html,body{height:100%;overflow:hidden;font-family:Tahoma,"Segoe UI",sans-serif;b
 .c4{left:73%;top:47.5%;width:42vw}
 .c5{left:50%;top:73.5%;width:47vw}
 #closeAlbum{bottom:12px}}
+
+#envIntro{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;perspective:1000px;pointer-events:none;opacity:0;transition:opacity .35s;background:rgba(250,233,243,0)}
+#envIntro.on{opacity:1;background:rgba(250,233,243,.55);backdrop-filter:blur(4px)}
+#envIntro.leave{opacity:0;transition:opacity .4s}
+.envWrap{position:relative;width:min(330px,78vw);aspect-ratio:1.5;transform-style:preserve-3d;animation:envIn .9s cubic-bezier(.16,.88,.3,1.1) both}
+@keyframes envIn{0%{transform:translate(0,-85vh) rotate(-22deg) scale(.2);opacity:0}55%{opacity:1}100%{transform:translate(0,0) rotate(-3deg) scale(1)}}
+.envBody{position:absolute;inset:0;border-radius:14px;background:linear-gradient(160deg,#fff8e8,#f9e3c2);box-shadow:0 24px 55px rgba(150,90,120,.35),inset 0 0 0 2px rgba(238,205,165,.65)}
+.envBody::before,.envBody::after{content:"";position:absolute;inset:0;border-radius:14px;background:linear-gradient(135deg,#fbeed4,#f6dbb6)}
+.envBody::before{clip-path:polygon(0 100%,0 22%,50% 68%)}
+.envBody::after{clip-path:polygon(100% 100%,100% 22%,50% 68%)}
+.envFlap{position:absolute;left:0;top:0;width:100%;height:64%;background:linear-gradient(180deg,#fdf2d8,#f4dcb2);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;border-radius:14px 14px 0 0;z-index:3;transition:transform .6s cubic-bezier(.3,.8,.3,1)}
+.envWrap.open .envFlap{transform:rotateX(168deg);z-index:1}
+.envLetter{position:absolute;left:9%;right:9%;top:20%;height:70%;background:#fffdf9;border-radius:8px;z-index:2;opacity:0;box-shadow:0 8px 22px rgba(160,110,120,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:14px}
+.envWrap.open .envLetter{animation:letterOut 1s cubic-bezier(.2,.85,.3,1) .5s forwards}
+@keyframes letterOut{0%{opacity:0;transform:translateY(12px) scale(.9)}28%{opacity:1;transform:translateY(-30%) scale(1.02)}100%{opacity:1;transform:translateY(-92%) scale(1.24)}}
+.envSeal{font-size:30px}
+.envLine{width:70%;height:6px;border-radius:6px;background:linear-gradient(90deg,#f5d7e6,#f0c6b8)}
+.envLine.short{width:48%}
