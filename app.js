@@ -23,7 +23,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x1a0f2b, 0.045);
+scene.fog = new THREE.FogExp2(0xf0d0de, 0.018);
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
 function fitCamera() {
   const a = window.innerWidth / window.innerHeight;
@@ -45,96 +45,176 @@ function fitCamera() {
 }
 fitCamera();
 
-scene.add(new THREE.AmbientLight(0xbfa0ff, 0.75));
-const key = new THREE.DirectionalLight(0xffe0c0, 1.5);
-key.position.set(4, 7, 5);
+scene.add(new THREE.AmbientLight(0xfff2f6, 1.0));
+const key = new THREE.DirectionalLight(0xfff6ea, 2.1);
+key.position.set(3, 8, 6);
 scene.add(key);
-const rim = new THREE.PointLight(0xff7fc0, 30, 20);
-rim.position.set(-4, 3, -3);
+const rim = new THREE.PointLight(0xffc2dc, 40, 30);
+rim.position.set(-5, 4, -4);
 scene.add(rim);
+const fill = new THREE.PointLight(0xffe2c2, 25, 30);
+fill.position.set(5, 3, 5);
+scene.add(fill);
 
 const world = new THREE.Group();
 scene.add(world);
 
-// سکو و سایه
+function M(color, opts) {
+  return new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0.05 }, opts || {}));
+}
+
+// سکوی صورتی و زیرکیک سفید
 const stage = new THREE.Mesh(
-  new THREE.CylinderGeometry(3.4, 3.7, 0.22, 64),
-  new THREE.MeshStandardMaterial({ color: 0x4b2a72, roughness: 0.55, metalness: 0.15 })
+  new THREE.CylinderGeometry(3.05, 3.3, 0.32, 64),
+  M(0xf3a9c6, { roughness: 0.6 })
 );
-stage.position.y = -0.11;
+stage.position.y = -0.16;
 world.add(stage);
 
-// کیک دو طبقه
-function tier(rTop, rBot, h, y, color) {
-  const m = new THREE.Mesh(
-    new THREE.CylinderGeometry(rTop, rBot, h, 64),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.05 })
+const board = new THREE.Mesh(
+  new THREE.CylinderGeometry(2.35, 2.35, 0.1, 64),
+  M(0xfff4f7, { roughness: 0.5 })
+);
+board.position.y = 0.05;
+world.add(board);
+
+// کیک خامه‌ای
+const cake = new THREE.Mesh(
+  new THREE.CylinderGeometry(2.0, 2.0, 1.6, 72),
+  M(0xfff0d2, { roughness: 0.42, metalness: 0.02 })
+);
+cake.position.y = 0.9;
+world.add(cake);
+
+// خامهٔ روی کیک و چکه‌ها
+const creamTop = new THREE.Mesh(
+  new THREE.TorusGeometry(1.9, 0.17, 22, 72),
+  M(0xfff8e6, { roughness: 0.3 })
+);
+creamTop.rotation.x = Math.PI / 2;
+creamTop.position.y = 1.66;
+world.add(creamTop);
+
+const creamDisc = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.95, 1.95, 0.16, 72),
+  M(0xfff8e6, { roughness: 0.3 })
+);
+creamDisc.position.y = 1.66;
+world.add(creamDisc);
+
+for (let i = 0; i < 9; i++) {
+  const a = (i / 9) * Math.PI * 2 + 0.3;
+  const len = 0.85 + ((i * 37) % 10) * 0.035;
+  const drip = new THREE.Mesh(
+    new THREE.SphereGeometry(0.17, 18, 18),
+    M(0xfff8e6, { roughness: 0.3 })
   );
-  m.position.y = y;
+  drip.scale.set(1, len * 1.9, 1);
+  drip.position.set(Math.cos(a) * 1.93, 1.6 - len * 0.16, Math.sin(a) * 1.93);
+  world.add(drip);
+}
+
+// ماکارون و خامه‌های کوچک روی کیک
+const macронCols = [0xffc6d9, 0xd9c4f2, 0xfff3cf, 0xffe1ea, 0xcfe4f7];
+for (let i = 0; i < 9; i++) {
+  const a = (i / 9) * Math.PI * 2 + 0.9;
+  const r = 1.25 + (i % 2) * 0.42;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.17, 18, 18), M(macронCols[i % 5], { roughness: 0.5 }));
+  m.scale.set(1, 0.78, 1);
+  m.position.set(Math.cos(a) * r, 1.78, Math.sin(a) * r);
   world.add(m);
-  return m;
 }
-tier(2.05, 2.05, 0.85, 0.425, 0xffe3ef);
-tier(1.25, 1.25, 0.7, 1.2, 0xffd0e4);
-
-// خامهٔ روی کیک
-const cream = new THREE.Mesh(
-  new THREE.TorusGeometry(1.27, 0.14, 20, 64),
-  new THREE.MeshStandardMaterial({ color: 0xfffafd, roughness: 0.25 })
-);
-cream.rotation.x = Math.PI / 2;
-cream.position.y = 1.56;
-world.add(cream);
-
-const cream2 = new THREE.Mesh(
-  new THREE.TorusGeometry(2.07, 0.17, 20, 64),
-  new THREE.MeshStandardMaterial({ color: 0xfffafd, roughness: 0.25 })
-);
-cream2.rotation.x = Math.PI / 2;
-cream2.position.y = 0.86;
-world.add(cream2);
-
-// توت‌ها دور کیک
-for (let i = 0; i < 10; i++) {
-  const a = (i / 10) * Math.PI * 2;
-  const berry = new THREE.Mesh(
-    new THREE.SphereGeometry(0.15, 16, 16),
-    new THREE.MeshStandardMaterial({ color: 0xff4d7a, roughness: 0.3 })
-  );
-  berry.position.set(Math.cos(a) * 2.02, 0.95, Math.sin(a) * 2.02);
-  world.add(berry);
+for (let i = 0; i < 7; i++) {
+  const a = (i / 7) * Math.PI * 2 + 0.2;
+  const m = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.2, 16), M(0xfffaf0, { roughness: 0.35 }));
+  m.position.set(Math.cos(a) * 0.95, 1.85, Math.sin(a) * 0.95);
+  world.add(m);
+}
+// پولک‌های رنگی روی کیک
+const sprinkleCols = [0xff9cc0, 0xb7a0ee, 0xffd166, 0x8fd3ff, 0xfff6ea];
+for (let i = 0; i < 26; i++) {
+  const a = Math.random() * Math.PI * 2;
+  const r = 0.45 + Math.random() * 1.3;
+  const s = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.03), M(sprinkleCols[i % 5], { roughness: 0.4 }));
+  s.position.set(Math.cos(a) * r, 1.76, Math.sin(a) * r);
+  s.rotation.y = Math.random() * 3;
+  world.add(s);
 }
 
-// شمع‌ها
+// جعبهٔ هدیه با روبان و پاپیون
+function makeGift(size, color, ribbonColor) {
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), M(color, { roughness: 0.5 }));
+  g.add(box);
+  const rw = size * 0.16, rt = size * 0.02;
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(rw, size * 1.02, size * 1.02), M(ribbonColor, { roughness: 0.35, metalness: 0.25 }));
+  const r2 = new THREE.Mesh(new THREE.BoxGeometry(size * 1.02, size * 1.02, rw), M(ribbonColor, { roughness: 0.35, metalness: 0.25 }));
+  g.add(r1, r2);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(size * 1.08, size * 0.16, size * 1.08), M(color, { roughness: 0.5 }));
+  lid.position.y = size * 0.5;
+  g.add(lid);
+  const lidR1 = new THREE.Mesh(new THREE.BoxGeometry(rw, size * 0.18, size * 1.1), M(ribbonColor, { roughness: 0.35, metalness: 0.25 }));
+  lidR1.position.y = size * 0.5;
+  const lidR2 = new THREE.Mesh(new THREE.BoxGeometry(size * 1.1, size * 0.18, rw), M(ribbonColor, { roughness: 0.35, metalness: 0.25 }));
+  lidR2.position.y = size * 0.5;
+  g.add(lidR1, lidR2);
+  const bow = new THREE.Group();
+  for (const sx of [-1, 1]) {
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(size * 0.19, size * 0.055, 12, 24), M(ribbonColor, { roughness: 0.3, metalness: 0.3 }));
+    loop.position.set(sx * size * 0.17, size * 0.63, 0);
+    loop.rotation.y = sx * 0.5;
+    loop.scale.set(1, 0.7, 1);
+    bow.add(loop);
+  }
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(size * 0.075, 12, 12), M(ribbonColor, { roughness: 0.3, metalness: 0.3 }));
+  knot.position.y = size * 0.62;
+  bow.add(knot);
+  g.add(bow);
+  g.userData = { size, rt };
+  return g;
+}
+
+// شمع‌ها، هر کدام روی یک جعبهٔ کوچک
 const candles = [];
-const candlePos = [[-0.65, 1.55, 0.25], [0.62, 1.55, 0.18], [0.02, 1.55, -0.55]];
+const candlePos = [[-0.72, 1.75, 0.34], [0.02, 1.75, -0.28], [0.72, 1.75, 0.34]];
+const cGiftCols = [[0xffb3cd, 0xf2c14e], [0xb9a4ea, 0xf2c14e], [0xfff1c4, 0xe8a23c]];
 candlePos.forEach((p, i) => {
   const g = new THREE.Group();
-  const colors = [0xff7eb3, 0xffd166, 0x9b8cff];
+  const mini = makeGift(0.4, cGiftCols[i][0], cGiftCols[i][1]);
+  mini.position.y = 0.2;
+  g.add(mini);
+
   const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.085, 0.095, 0.62, 20),
-    new THREE.MeshStandardMaterial({ color: colors[i], roughness: 0.4 })
+    new THREE.CylinderGeometry(0.075, 0.08, 0.42, 20),
+    M(0xfffaf2, { roughness: 0.4 })
   );
-  body.position.y = 0.31;
+  body.position.y = 0.62;
   g.add(body);
 
-  const wick = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.014, 0.014, 0.09, 8),
-    new THREE.MeshStandardMaterial({ color: 0x332211 })
+  const stripe = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.081, 0.083, 0.1, 20),
+    M(i === 1 ? 0xc7b4f3 : 0xffa9c4, { roughness: 0.4 })
   );
-  wick.position.y = 0.66;
+  stripe.position.y = 0.62;
+  g.add(stripe);
+
+  const wick = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.014, 0.014, 0.08, 8),
+    M(0x6b4b3a, { roughness: 0.8 })
+  );
+  wick.position.y = 0.87;
   g.add(wick);
 
   const flame = new THREE.Mesh(
-    new THREE.SphereGeometry(0.075, 16, 16),
-    new THREE.MeshBasicMaterial({ color: 0xffc04d })
+    new THREE.SphereGeometry(0.07, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffc95e })
   );
-  flame.scale.set(1, 1.9, 1);
-  flame.position.y = 0.78;
+  flame.scale.set(1, 2.0, 1);
+  flame.position.y = 0.97;
   g.add(flame);
 
-  const glow = new THREE.PointLight(0xffb04d, 6, 4.5);
-  glow.position.y = 0.8;
+  const glow = new THREE.PointLight(0xffc070, 5, 4.5);
+  glow.position.y = 1.0;
   g.add(glow);
 
   g.position.set(p[0], p[1], p[2]);
@@ -143,33 +223,52 @@ candlePos.forEach((p, i) => {
   candles.push(g);
 });
 
-// جعبه‌های هدیه که دور کیک می‌چرخند
+// جعبه‌های هدیهٔ شناور دور کیک
 const gifts = [];
-const giftColors = [0xff8fc3, 0x9b8cff, 0x66d9c0];
-const giftPos = [[3.1, 0.9, 0.6], [-3.2, 1.15, 0.2], [0.5, 1.0, -3.1]];
+const giftPalette = [
+  [0xffc6d8, 0xf5c76b],
+  [0xd6c3f3, 0xf5c76b],
+  [0xc6dff8, 0xf3c25f],
+  [0xffeec2, 0xe7a94a],
+  [0xffd0dd, 0xf2c14e],
+  [0xc4e6d6, 0xf2c14e]
+];
+const giftPos = [[3.05, 1.15, 0.5], [-3.05, 1.05, 0.35], [2.35, 2.75, -1.0], [-2.4, 2.8, -0.9], [0.45, 3.15, 1.75], [-0.5, 0.9, 2.6]];
 giftPos.forEach((p, i) => {
-  const b = new THREE.Mesh(
-    new THREE.BoxGeometry(0.62, 0.62, 0.62),
-    new THREE.MeshStandardMaterial({ color: giftColors[i], roughness: 0.35, metalness: 0.25 })
-  );
-  const ribbon = new THREE.Mesh(
-    new THREE.BoxGeometry(0.66, 0.12, 0.66),
-    new THREE.MeshStandardMaterial({ color: 0xfff0b8, roughness: 0.3 })
-  );
-  b.add(ribbon);
-  ribbon.position.y = 0;
-  const ribbon2 = ribbon.clone();
-  ribbon2.rotation.y = Math.PI / 2;
-  b.add(ribbon2);
+  const b = makeGift(0.72, giftPalette[i][0], giftPalette[i][1]);
   b.position.set(p[0], p[1], p[2]);
-  b.userData = { baseY: p[1], phase: i * 1.7 };
+  b.rotation.set(0.15, i * 1.2, 0.12);
+  b.userData.baseY = p[1];
+  b.userData.phase = i * 1.4;
   world.add(b);
   gifts.push(b);
 });
 
+// پاکت نامهٔ شناور بالای کیک
+const env = new THREE.Group();
+const envBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.76, 0.035), M(0xfff7e4, { roughness: 0.4 }));
+env.add(envBody);
+const flapShape = new THREE.Shape();
+flapShape.moveTo(-0.55, 0.38);
+flapShape.lineTo(0, -0.12);
+flapShape.lineTo(0.55, 0.38);
+flapShape.lineTo(0.55, 0.4);
+flapShape.lineTo(-0.55, 0.4);
+flapShape.closePath();
+const flap = new THREE.Mesh(new THREE.ExtrudeGeometry(flapShape, { depth: 0.03, bevelEnabled: false }), M(0xfbefd2, { roughness: 0.45 }));
+flap.position.z = 0.03;
+env.add(flap);
+const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 24), M(0xf2a3bd, { roughness: 0.35 }));
+seal.rotation.x = Math.PI / 2;
+seal.position.set(0, -0.08, 0.06);
+env.add(seal);
+env.position.set(0, 3.9, -0.1);
+env.rotation.set(-0.35, 0.15, -0.12);
+world.add(env);
+
 // ستاره‌های پس‌زمینه
 const starGeo = new THREE.BufferGeometry();
-const starN = 500;
+const starN = 420;
 const starArr = new Float32Array(starN * 3);
 for (let i = 0; i < starN; i++) {
   const r = 14 + Math.random() * 14;
@@ -180,22 +279,53 @@ for (let i = 0; i < starN; i++) {
   starArr[i * 3 + 2] = Math.sin(a) * r;
 }
 starGeo.setAttribute("position", new THREE.BufferAttribute(starArr, 3));
-const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffd9f2, size: 0.16, transparent: true, opacity: 0.8 }));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.14, transparent: true, opacity: 0.75 }));
 scene.add(stars);
 
-// کاغذرنگی‌ها
+// ستاره‌های کاغذی رنگی شناور
+function starShape() {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+    const r = i % 2 === 0 ? 0.12 : 0.052;
+    if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  s.closePath();
+  return new THREE.ShapeGeometry(s);
+}
+const paperStars = [];
+const starCols = [0xffe08a, 0xffb6cf, 0xffffff, 0xb9d8ff, 0xf7c8e0];
+for (let i = 0; i < 30; i++) {
+  const m = new THREE.Mesh(starShape(), new THREE.MeshBasicMaterial({ color: starCols[i % 5], side: THREE.DoubleSide, transparent: true, opacity: 0.95 }));
+  const a = Math.random() * Math.PI * 2;
+  const r = 2.6 + Math.random() * 2.3;
+  m.position.set(Math.cos(a) * r, 1.2 + Math.random() * 3.6, Math.sin(a) * r - 0.8);
+  m.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+  m.scale.setScalar(0.7 + Math.random() * 0.8);
+  m.userData = { phase: i * 0.9, baseY: m.position.y, sp: 0.4 + Math.random() * 0.5 };
+  world.add(m);
+  paperStars.push(m);
+}
+
+// کاغذرنگی‌های رنگی
 const confGeo = new THREE.BufferGeometry();
 const confN = 180;
 const confArr = new Float32Array(confN * 3);
 const confVel = [];
+const confCol = new Float32Array(confN * 3);
+const cPalette = [[1, 0.62, 0.78], [0.98, 0.85, 0.45], [0.72, 0.62, 0.94], [0.65, 0.82, 1], [1, 1, 1]];
 for (let i = 0; i < confN; i++) {
-  confArr[i * 3] = (Math.random() - 0.5) * 10;
-  confArr[i * 3 + 1] = 3 + Math.random() * 5;
+  confArr[i * 3] = (Math.random() - 0.5) * 11;
+  confArr[i * 3 + 1] = 1 + Math.random() * 7;
   confArr[i * 3 + 2] = (Math.random() - 0.5) * 6;
   confVel.push([Math.random() * 0.006 + 0.003, (Math.random() - 0.5) * 0.004]);
+  const c = cPalette[i % 5];
+  confCol[i * 3] = c[0]; confCol[i * 3 + 1] = c[1]; confCol[i * 3 + 2] = c[2];
 }
 confGeo.setAttribute("position", new THREE.BufferAttribute(confArr, 3));
-const confetti = new THREE.Points(confGeo, new THREE.PointsMaterial({ color: 0xff9ecf, size: 0.11, transparent: true, opacity: 0.9 }));
+confGeo.setAttribute("color", new THREE.BufferAttribute(confCol, 3));
+const confetti = new THREE.Points(confGeo, new THREE.PointsMaterial({ size: 0.13, vertexColors: true, transparent: true, opacity: 0.95 }));
 world.add(confetti);
 
 /* ====== تعامل ====== */
@@ -234,7 +364,7 @@ function blowOut(g) {
     new THREE.MeshBasicMaterial({ color: 0xcccccc, transparent: true, opacity: 0.5 })
   );
   smoke.position.copy(g.position);
-  smoke.position.y += 0.85;
+  smoke.position.y += 1.05;
   world.add(smoke);
   const t0 = performance.now();
   (function rise() {
@@ -360,9 +490,19 @@ function animate() {
   });
 
   gifts.forEach((b) => {
-    b.position.y = b.userData.baseY + Math.sin(t * 1.4 + b.userData.phase) * 0.16;
-    b.rotation.y = t * 0.5 + b.userData.phase;
-    b.rotation.x = Math.sin(t * 0.7 + b.userData.phase) * 0.2;
+    b.position.y = b.userData.baseY + Math.sin(t * 1.2 + b.userData.phase) * 0.14;
+    b.rotation.y = t * 0.35 + b.userData.phase;
+    b.rotation.x = Math.sin(t * 0.7 + b.userData.phase) * 0.18;
+  });
+
+  env.position.y = 3.9 + Math.sin(t * 0.9) * 0.18;
+  env.rotation.z = -0.12 + Math.sin(t * 0.7) * 0.07;
+  env.rotation.y = 0.15 + Math.sin(t * 0.5) * 0.12;
+
+  paperStars.forEach((m) => {
+    m.position.y = m.userData.baseY + Math.sin(t * m.userData.sp + m.userData.phase) * 0.16;
+    m.rotation.y = t * 0.25 + m.userData.phase;
+    m.rotation.z = Math.sin(t * 0.4 + m.userData.phase) * 0.4;
   });
 
   stars.rotation.y = t * 0.012;
