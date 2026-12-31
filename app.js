@@ -58,11 +58,6 @@ function layoutCake() {
     const shiftX = dw * 0.07, shiftY = dh * 0.012;
     patch.style.backgroundPosition = (P / 2 - (fx + shiftX)) + "px " + (P / 2 - (fy + shiftY)) + "px";
 
-    const flame = b.querySelector(".flame");
-    flame.style.width = dw * 0.034 + "px";
-    flame.style.height = dh * 0.085 + "px";
-    flame.style.left = fx - cx + "px";
-    flame.style.top = fy - cy + "px";
   });
 }
 layoutCake();
