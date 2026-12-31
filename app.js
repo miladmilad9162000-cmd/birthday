@@ -342,37 +342,42 @@ function flameTexture() {
   const c = document.createElement("canvas");
   c.width = 128; c.height = 256;
   const g = c.getContext("2d");
-  function drop(w, top, bottom, fill, blur) {
-    g.save();
-    g.shadowColor = "rgba(255,170,60,.9)";
-    g.shadowBlur = blur;
+  function drop(w, top, bottom, fill) {
     g.beginPath();
     g.moveTo(64, bottom);
-    g.bezierCurveTo(64 - w, bottom - 55, 64 - w * 0.85, top + 92, 64, top);
-    g.bezierCurveTo(64 + w * 0.85, top + 92, 64 + w, bottom - 55, 64, bottom);
+    g.bezierCurveTo(64 - w, bottom - 62, 64 - w * 0.62, top + 58, 64, top);
+    g.bezierCurveTo(64 + w * 0.62, top + 58, 64 + w, bottom - 62, 64, bottom);
     g.closePath();
     g.fillStyle = fill;
     g.fill();
-    g.restore();
   }
-  const outer = g.createLinearGradient(0, 12, 0, 244);
-  outer.addColorStop(0, "rgba(255,138,26,0.9)");
-  outer.addColorStop(0.3, "rgba(255,186,60,0.98)");
-  outer.addColorStop(0.62, "rgba(255,226,130,1)");
-  outer.addColorStop(1, "rgba(255,246,205,0.95)");
-  drop(40, 16, 244, outer, 14);
-  const mid = g.createLinearGradient(0, 96, 0, 240);
-  mid.addColorStop(0, "rgba(255,214,96,0.9)");
-  mid.addColorStop(0.55, "rgba(255,244,190,1)");
-  mid.addColorStop(1, "rgba(255,255,238,1)");
-  drop(23, 96, 236, mid, 6);
-  const core = g.createRadialGradient(64, 206, 2, 64, 196, 46);
+  // هالهٔ نرم پشت شعله
+  const halo = g.createRadialGradient(64, 170, 4, 64, 170, 76);
+  halo.addColorStop(0, "rgba(255,206,110,0.55)");
+  halo.addColorStop(0.55, "rgba(255,180,80,0.2)");
+  halo.addColorStop(1, "rgba(255,170,70,0)");
+  g.fillStyle = halo;
+  g.beginPath();
+  g.ellipse(64, 170, 60, 86, 0, 0, Math.PI * 2);
+  g.fill();
+  const outer = g.createLinearGradient(0, 26, 0, 246);
+  outer.addColorStop(0, "rgba(255,146,30,0.92)");
+  outer.addColorStop(0.34, "rgba(255,190,66,0.98)");
+  outer.addColorStop(0.68, "rgba(255,226,132,1)");
+  outer.addColorStop(1, "rgba(255,246,206,0.98)");
+  drop(43, 26, 244, outer);
+  const mid = g.createLinearGradient(0, 104, 0, 240);
+  mid.addColorStop(0, "rgba(255,216,104,0.95)");
+  mid.addColorStop(0.6, "rgba(255,244,196,1)");
+  mid.addColorStop(1, "rgba(255,255,240,1)");
+  drop(25, 104, 238, mid);
+  const core = g.createRadialGradient(64, 204, 2, 64, 196, 44);
   core.addColorStop(0, "rgba(255,255,255,1)");
-  core.addColorStop(0.55, "rgba(255,252,226,0.9)");
-  core.addColorStop(1, "rgba(255,240,180,0)");
+  core.addColorStop(0.55, "rgba(255,253,232,0.9)");
+  core.addColorStop(1, "rgba(255,244,196,0)");
   g.fillStyle = core;
   g.beginPath();
-  g.ellipse(64, 194, 18, 48, 0, 0, Math.PI * 2);
+  g.ellipse(64, 196, 17, 46, 0, 0, Math.PI * 2);
   g.fill();
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -391,7 +396,7 @@ function addCandleFlame(g, wx, wy) {
   wick.castShadow = false;
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   flame.center.set(0.5, 0.05);
-  flame.scale.set(0.24, 0.5, 1);
+  flame.scale.set(0.3, 0.56, 1);
   flame.position.set(wx, wy + 0.1, 0);
   g.add(flame);
   let glow = { intensity: 0 };
@@ -402,8 +407,8 @@ function addCandleFlame(g, wx, wy) {
   }
   g.userData.flame = flame;
   g.userData.glow = glow;
-  g.userData.fw = 0.24;
-  g.userData.fh = 0.5;
+  g.userData.fw = 0.3;
+  g.userData.fh = 0.56;
   g.userData.wick = [wx, wy + 0.1];
 }
 
@@ -423,52 +428,112 @@ function makeOneCandle() {
   return g;
 }
 
-// شمع عدد ۶
+// شمع عدد ۶: شکل از خود فونت گرفته می‌شود
+function traceGlyph(ch, fontPx) {
+  const S = 520;
+  const cv = document.createElement("canvas");
+  cv.width = S; cv.height = S;
+  const ctx = cv.getContext("2d");
+  ctx.font = "900 " + fontPx + 'px "Arial Rounded MT Bold", "Arial Black", Arial, sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#000";
+  ctx.fillText(ch, S / 2, S / 2);
+  const data = ctx.getImageData(0, 0, S, S).data;
+  const on = (x, y) => x >= 0 && y >= 0 && x < S && y < S && data[(y * S + x) * 4 + 3] > 128;
+  const nexts = new Map();
+  const key = (x, y) => x + "," + y;
+  function edge(ax, ay, bx, by) {
+    const k = key(ax, ay);
+    if (!nexts.has(k)) nexts.set(k, []);
+    nexts.get(k).push([bx, by]);
+  }
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      if (!on(x, y)) continue;
+      if (!on(x, y - 1)) edge(x, y, x + 1, y);
+      if (!on(x + 1, y)) edge(x + 1, y, x + 1, y + 1);
+      if (!on(x, y + 1)) edge(x + 1, y + 1, x, y + 1);
+      if (!on(x - 1, y)) edge(x, y + 1, x, y);
+    }
+  }
+  const loops = [];
+  for (const k of Array.from(nexts.keys())) {
+    while (nexts.has(k) && nexts.get(k).length) {
+      const [sx, sy] = k.split(",").map(Number);
+      const loop = [];
+      let cx = sx, cy = sy;
+      let guard = 0;
+      while (guard++ < 200000) {
+        const ck = key(cx, cy);
+        const arr = nexts.get(ck);
+        if (!arr || !arr.length) break;
+        const n = arr.pop();
+        loop.push([cx, cy]);
+        cx = n[0]; cy = n[1];
+        if (cx === sx && cy === sy) break;
+      }
+      if (loop.length > 8) loops.push(loop);
+    }
+  }
+  // ساده‌سازی رمز-داگلاس-پوکر
+  function rdp(pts, eps) {
+    if (pts.length < 3) return pts;
+    const a = pts[0], b = pts[pts.length - 1];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy) || 1;
+    let md = -1, mi = 0;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const d = Math.abs(dy * pts[i][0] - dx * pts[i][1] + b[0] * a[1] - b[1] * a[0]) / len;
+      if (d > md) { md = d; mi = i; }
+    }
+    if (md <= eps) return [a, b];
+    const l = rdp(pts.slice(0, mi + 1), eps);
+    const r = rdp(pts.slice(mi), eps);
+    return l.slice(0, -1).concat(r);
+  }
+  const simp = loops.map((l) => rdp(l.concat([l[0]]), 1.1).slice(0, -1));
+  // مرتب‌سازی: بزرگ‌ترین بیرونی، بقیه سوراخ
+  simp.sort((p, q) => q.length - p.length);
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  simp.forEach((l) => l.forEach(([x, y]) => { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }));
+  const scale = 0.88 / (maxY - minY);
+  const midX = (minX + maxX) / 2;
+  const toShape = ([x, y]) => [(x - midX) * scale, (maxY - y) * scale];
+  const outer = simp[0].map(toShape);
+  const shape = new THREE.Shape(outer.map(([x, y]) => new THREE.Vector2(x, y)));
+  for (let i = 1; i < simp.length; i++) {
+    const pts = simp[i].map(toShape);
+    const p = new THREE.Path();
+    p.moveTo(pts[0][0], pts[0][1]);
+    for (let j = 1; j < pts.length; j++) p.lineTo(pts[j][0], pts[j][1]);
+    p.closePath();
+    shape.holes.push(p);
+  }
+  return { shape, top: 0.88 };
+}
+
 function makeSixCandle() {
   const g = new THREE.Group();
-  const cx = 0.02, cy = 0.30, Ro = 0.28, Ri = 0.11;
-  const rad = (d) => (d * Math.PI) / 180;
-  const sh = new THREE.Shape();
-  // نقطهٔ انتهای قلاب بالای راست و لبهٔ داخلی
-  const A = [0.40, 0.80], B = [0.29, 0.63];
-  const Q = [cx + Math.cos(rad(85)) * Ro, cy + Math.sin(rad(85)) * Ro];
-  const P1 = [cx + Math.cos(rad(115)) * Ro, cy + Math.sin(rad(115)) * Ro];
-  sh.moveTo(A[0], A[1]);
-  sh.lineTo(B[0], B[1]);
-  // لبهٔ داخلی قلاب تا بالای حلقه
-  sh.quadraticCurveTo(0.15, 0.71, Q[0], Q[1]);
-  // دور حلقه، ساعتگرد از ۸۵ درجه تا ۱۱۵ درجه
-  for (let a = 85; a >= -245; a -= 4) {
-    sh.lineTo(cx + Math.cos(rad(a)) * Ro, cy + Math.sin(rad(a)) * Ro);
-  }
-  // لبهٔ بیرونی قلاب از چپ‌بالا تا نوک
-  sh.quadraticCurveTo(0.0, 0.97, A[0], A[1]);
-  sh.closePath();
-  // سوراخ حلقه
-  const hole = new THREE.Path();
-  for (let a = 0; a <= 360; a += 4) {
-    const x = cx + Math.cos(rad(a)) * Ri;
-    const y = cy + Math.sin(rad(a)) * Ri;
-    if (a === 0) hole.moveTo(x, y); else hole.lineTo(x, y);
-  }
-  hole.closePath();
-  sh.holes.push(hole);
-  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.19, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.022, bevelSegments: 2, curveSegments: 12 });
+  const tr = traceGlyph("6", 440);
+  const geo = new THREE.ExtrudeGeometry(tr.shape, { depth: 0.19, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
   geo.translate(0, 0, -0.095);
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox;
   add(new THREE.Mesh(geo, waxMat), g);
   g.userData = { out: false, blowing: 0, index: 1 };
-  addCandleFlame(g, 0.12, 0.845);
+  addCandleFlame(g, (bb.min.x + bb.max.x) / 2, bb.max.y + 0.01);
   return g;
 }
 
 const cOne = makeOneCandle();
-cOne.position.set(-0.42, 1.65, 0.05);
+cOne.position.set(-0.46, 1.65, 0.05);
 cOne.scale.setScalar(1.0);
 world.add(cOne);
 candles.push(cOne);
 
 const cSix = makeSixCandle();
-cSix.position.set(0.42, 1.65, 0.05);
+cSix.position.set(0.4, 1.65, 0.05);
 cSix.scale.setScalar(1.0);
 world.add(cSix);
 candles.push(cSix);
@@ -706,7 +771,7 @@ function animate() {
       }
     } else {
       const fl = Math.sin(t * 11 + i * 2) * 0.05;
-      f.material.rotation = Math.sin(t * 6 + i) * 0.06;
+      f.material.rotation = 0;
       f.scale.set(u.fw + fl * 0.28, u.fh + Math.sin(t * 15 + i) * 0.03, 1);
       f.position.x = Math.sin(t * 8 + i) * 0.006;
       u.glow.intensity = 1.7 + Math.sin(t * 14 + i * 2) * 0.35;
