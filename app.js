@@ -397,7 +397,7 @@ function addCandleFlame(g, wx, wy) {
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   flame.center.set(0.5, 0.05);
   flame.scale.set(0.3, 0.56, 1);
-  flame.position.set(wx, wy + 0.1, 0);
+  flame.position.set(wx, wy + 0.065, 0);
   g.add(flame);
   let glow = { intensity: 0 };
   if (!COARSE) {
@@ -409,7 +409,7 @@ function addCandleFlame(g, wx, wy) {
   g.userData.glow = glow;
   g.userData.fw = 0.3;
   g.userData.fh = 0.56;
-  g.userData.wick = [wx, wy + 0.1];
+  g.userData.wick = [wx, wy + 0.08];
 }
 
 // شمع عدد ۱
