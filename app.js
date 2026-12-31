@@ -21,31 +21,64 @@ const candleSpots = [
   { x: 49.8, y: 44.2 },
   { x: 62.2, y: 46.0 }
 ];
+const flameSpots = [
+  { x: 37.5, y: 41.6 },
+  { x: 49.8, y: 39.7 },
+  { x: 62.2, y: 41.4 }
+];
 const candleBtns = [...document.querySelectorAll(".candle")];
 const IMG_W = 880, IMG_H = 1184;
+const photoBox = document.getElementById("photoBox");
+
 function layoutCake() {
-  const box = photoBox.getBoundingClientRect();
-  const cover = box.width / box.height < 0.8;
+  const W = window.innerWidth, H = window.innerHeight;
+  const cover = W / H < 0.8;
   photoBox.classList.toggle("cover", cover);
-  const s = cover ? Math.max(box.width / IMG_W, box.height / IMG_H) : Math.min(box.width / IMG_W, box.height / IMG_H);
+  const s = cover ? Math.max(W / IMG_W, H / IMG_H) : Math.min(W / IMG_W, H / IMG_H);
   const dw = IMG_W * s, dh = IMG_H * s;
-  const ox = (box.width - dw) / 2, oy = (box.height - dh) / 2;
+  const ox = (W - dw) / 2, oy = (H - dh) / 2;
+  const S = Math.max(62, dw * 0.17);
   candleBtns.forEach((b, i) => {
     const cx = ox + (dw * candleSpots[i].x) / 100;
     const cy = oy + (dh * candleSpots[i].y) / 100;
-    const size = Math.max(62, dw * 0.17);
     b.style.left = cx + "px";
     b.style.top = cy + "px";
-    b.style.width = size + "px";
-    b.dataset.fx = candleSpots[i].x;
-    b.dataset.fy = candleSpots[i].y;
-    b.dataset.ox = ox; b.dataset.oy = oy; b.dataset.dw = dw; b.dataset.dh = dh;
+    b.style.width = S + "px";
+    b.style.height = S + "px";
+
+    const fx = ox + (dw * flameSpots[i].x) / 100;
+    const fy = oy + (dh * flameSpots[i].y) / 100;
+    const P = dw * 0.19;
+    const patch = b.querySelector(".patch");
+    patch.style.width = P + "px";
+    patch.style.height = P + "px";
+    patch.style.left = fx - cx - P / 2 + "px";
+    patch.style.top = fy - cy - P / 2 + "px";
+    patch.style.backgroundSize = dw + "px " + dh + "px";
+    const shiftX = dw * 0.07, shiftY = dh * 0.012;
+    patch.style.backgroundPosition = (P / 2 - (fx + shiftX)) + "px " + (P / 2 - (fy + shiftY)) + "px";
+
+    const flame = b.querySelector(".flame");
+    flame.style.width = dw * 0.034 + "px";
+    flame.style.height = dh * 0.085 + "px";
+    flame.style.left = fx - cx + "px";
+    flame.style.top = fy - cy + "px";
   });
 }
-
-const photoBox = document.getElementById("photoBox");
 layoutCake();
 window.addEventListener("resize", layoutCake);
+
+function flameScreenPos(i) {
+  const W = window.innerWidth, H = window.innerHeight;
+  const cover = photoBox.classList.contains("cover");
+  const s = cover ? Math.max(W / IMG_W, H / IMG_H) : Math.min(W / IMG_W, H / IMG_H);
+  const dw = IMG_W * s, dh = IMG_H * s;
+  const ox = (W - dw) / 2, oy = (H - dh) / 2;
+  return {
+    x: ox + dw * flameSpots[i].x / 100,
+    y: oy + dh * flameSpots[i].y / 100
+  };
+}
 
 /* ====== بوم جلوه‌ها (دود و برق) ====== */
 const fx = document.getElementById("fx");
@@ -71,15 +104,6 @@ for (let i = 0; i < 26; i++) {
     ph: Math.random() * 6.28,
     c: sparkCols[i % 4]
   });
-}
-function flameScreenPos(i) {
-  const box = photoBox.getBoundingClientRect();
-  const b = candleBtns[i];
-  const s = parseFloat(b.dataset.dw) / IMG_W;
-  return {
-    x: box.left + parseFloat(b.dataset.ox) + parseFloat(b.dataset.dw) * candleSpots[i].x / 100,
-    y: box.top + parseFloat(b.dataset.oy) + parseFloat(b.dataset.dh) * (candleSpots[i].y - 3.4) / 100
-  };
 }
 function puff(i) {
   const p = flameScreenPos(i);

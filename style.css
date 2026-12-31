@@ -43,3 +43,9 @@ html,body{height:100%;overflow:hidden;font-family:Tahoma,"Segoe UI",sans-serif;b
 @media(max-width:600px){#topbar .name{font-size:34px}#topbar .age{font-size:18px}#hint{font-size:13px;bottom:56px}#overlay{padding:12px}.panel{padding:20px 16px}.panel p{font-size:15px;line-height:1.95}.album-head{font-size:22px}.stage{width:100%;gap:6px}.nav{width:38px;height:60px;font-size:30px}.caption{font-size:15px}}
 
 #photoBox:not(.cover) #cakeImg{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 24%,#000 76%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 24%,#000 76%,transparent 100%)}
+
+.candle .patch{position:absolute;border-radius:50%;background-image:url("cake.png");background-repeat:no-repeat;filter:blur(9px);-webkit-mask-image:radial-gradient(circle,#000 38%,transparent 68%);mask-image:radial-gradient(circle,#000 38%,transparent 68%);opacity:0;transition:opacity .5s;pointer-events:none}
+.candle.out .patch{opacity:1}
+.candle .flame{position:absolute;transform:translate(-50%,-50%);border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 72%,#fffbe8 0%,#ffe08a 35%,#ffb347 68%,rgba(255,150,60,0) 100%);box-shadow:0 0 14px 7px rgba(255,200,110,.55),0 0 34px 16px rgba(255,180,90,.28);animation:flicker 1.1s ease-in-out infinite;transition:opacity .3s;pointer-events:none;z-index:2}
+.candle.out .flame{animation:none;opacity:0;transform:translate(-50%,-50%) scale(.2)}
+@keyframes flicker{0%,100%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}50%{transform:translate(-50%,-50%) scale(1.08,1.12) rotate(2deg)}}
