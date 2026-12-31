@@ -530,8 +530,8 @@ document.getElementById("closeAlbum").addEventListener("click", () => {
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
   const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
 
   world.rotation.y += (targetRotY - world.rotation.y) * 0.04 + dt * 0.05;
   world.rotation.x += (targetRotX - world.rotation.x) * 0.04;
