@@ -492,9 +492,27 @@ function traceGlyph(ch, fontPx) {
     const r = rdp(pts.slice(mi), eps);
     return l.slice(0, -1).concat(r);
   }
-  const simp = loops.map((l) => rdp(l.concat([l[0]]), 1.1).slice(0, -1));
-  // مرتب‌سازی: بزرگ‌ترین بیرونی، بقیه سوراخ
-  simp.sort((p, q) => q.length - p.length);
+  function rdpClosed(l, eps) {
+    let j = 0, best = -1;
+    for (let i = 1; i < l.length; i++) {
+      const d = Math.hypot(l[i][0] - l[0][0], l[i][1] - l[0][1]);
+      if (d > best) { best = d; j = i; }
+    }
+    const a = rdp(l.slice(0, j + 1), eps);
+    const c = rdp(l.slice(j).concat([l[0]]), eps);
+    return a.slice(0, -1).concat(c.slice(0, -1));
+  }
+  function area(l) {
+    let s = 0;
+    for (let i = 0; i < l.length; i++) {
+      const p = l[i], q = l[(i + 1) % l.length];
+      s += p[0] * q[1] - q[0] * p[1];
+    }
+    return Math.abs(s) / 2;
+  }
+  let simp = loops.map((l) => rdpClosed(l, 1.1));
+  // مرتب‌سازی: بزرگ‌ترین مساحت بیرونی، بقیه سوراخ
+  simp.sort((p, q) => area(q) - area(p));
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
   simp.forEach((l) => l.forEach(([x, y]) => { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }));
   const scale = 0.88 / (maxY - minY);
