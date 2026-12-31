@@ -426,25 +426,23 @@ function makeOneCandle() {
 // شمع عدد ۶
 function makeSixCandle() {
   const g = new THREE.Group();
-  const cx = 0.02, cy = 0.34, Ro = 0.30, Ri = 0.115;
-  const sh = new THREE.Shape();
+  const cx = 0.02, cy = 0.30, Ro = 0.28, Ri = 0.11;
   const rad = (d) => (d * Math.PI) / 180;
-  // کمان بیرونی حلقه از ۱۱۰ درجه تا ۹۰ درجه (۴۵۰)
-  let first = true;
-  for (let a = 110; a <= 450; a += 3) {
-    const x = cx + Math.cos(rad(a)) * Ro;
-    const y = cy + Math.sin(rad(a)) * Ro;
-    if (first) { sh.moveTo(x, y); first = false; } else sh.lineTo(x, y);
+  const sh = new THREE.Shape();
+  // نقطهٔ انتهای قلاب بالای راست و لبهٔ داخلی
+  const A = [0.40, 0.80], B = [0.29, 0.63];
+  const Q = [cx + Math.cos(rad(85)) * Ro, cy + Math.sin(rad(85)) * Ro];
+  const P1 = [cx + Math.cos(rad(115)) * Ro, cy + Math.sin(rad(115)) * Ro];
+  sh.moveTo(A[0], A[1]);
+  sh.lineTo(B[0], B[1]);
+  // لبهٔ داخلی قلاب تا بالای حلقه
+  sh.quadraticCurveTo(0.15, 0.71, Q[0], Q[1]);
+  // دور حلقه، ساعتگرد از ۸۵ درجه تا ۱۱۵ درجه
+  for (let a = 85; a >= -245; a -= 4) {
+    sh.lineTo(cx + Math.cos(rad(a)) * Ro, cy + Math.sin(rad(a)) * Ro);
   }
-  // لبهٔ داخلی قلاب از بالای حلقه تا انتهای قلاب
-  sh.lineTo(0.06, 0.695);
-  sh.lineTo(0.17, 0.71);
-  sh.lineTo(0.27, 0.665);
-  // برش انتهای قلاب
-  sh.lineTo(0.375, 0.77);
-  // لبهٔ بیرونی قلاب برگشت تا نقطهٔ اتصال
-  sh.bezierCurveTo(0.25, 0.87, 0.02, 0.88, -0.1, 0.75);
-  sh.lineTo(-0.0826, 0.6219);
+  // لبهٔ بیرونی قلاب از چپ‌بالا تا نوک
+  sh.quadraticCurveTo(0.0, 0.97, A[0], A[1]);
   sh.closePath();
   // سوراخ حلقه
   const hole = new THREE.Path();
@@ -455,11 +453,11 @@ function makeSixCandle() {
   }
   hole.closePath();
   sh.holes.push(hole);
-  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.19, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.022, bevelSegments: 2, curveSegments: 8 });
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.19, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.022, bevelSegments: 2, curveSegments: 12 });
   geo.translate(0, 0, -0.095);
   add(new THREE.Mesh(geo, waxMat), g);
   g.userData = { out: false, blowing: 0, index: 1 };
-  addCandleFlame(g, 0.14, 0.93);
+  addCandleFlame(g, 0.12, 0.845);
   return g;
 }
 
@@ -470,7 +468,7 @@ world.add(cOne);
 candles.push(cOne);
 
 const cSix = makeSixCandle();
-cSix.position.set(0.45, 1.65, 0.05);
+cSix.position.set(0.42, 1.65, 0.05);
 cSix.scale.setScalar(1.0);
 world.add(cSix);
 candles.push(cSix);
