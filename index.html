@@ -4,10 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>تولدت مبارک مهیا</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
-<canvas id="scene"></canvas>
+<div id="bgBlur"></div>
+<canvas id="fx"></canvas>
+
+<div id="stage">
+  <div id="photoBox">
+    <img id="cakeImg" src="cake.png" alt="کیک تولد">
+    <button class="candle" data-i="0" aria-label="شمع اول"><span class="halo"></span></button>
+    <button class="candle" data-i="1" aria-label="شمع دوم"><span class="halo"></span></button>
+    <button class="candle" data-i="2" aria-label="شمع سوم"><span class="halo"></span></button>
+  </div>
+</div>
 
 <header id="topbar">
   <div class="name">مهیا</div>
@@ -38,7 +48,6 @@
   <button class="btn ghost" id="closeAlbum">بستن</button>
 </div>
 
-<script src="three.min.js"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
