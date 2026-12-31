@@ -377,7 +377,7 @@ function addCandleFlame(g, wx, wy) {
   wick.castShadow = false;
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   flame.center.set(0.5, 0.08);
-  flame.scale.set(0.34, 0.32, 1);
+  flame.scale.set(0.28, 0.46, 1);
   flame.position.set(wx, wy + 0.1, 0);
   g.add(flame);
   let glow = { intensity: 0 };
@@ -388,8 +388,8 @@ function addCandleFlame(g, wx, wy) {
   }
   g.userData.flame = flame;
   g.userData.glow = glow;
-  g.userData.fw = 0.34;
-  g.userData.fh = 0.32;
+  g.userData.fw = 0.28;
+  g.userData.fh = 0.46;
   g.userData.wick = [wx, wy + 0.1];
 }
 
