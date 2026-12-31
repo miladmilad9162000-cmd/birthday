@@ -366,58 +366,81 @@ function flameTexture() {
 }
 const flameTex = flameTexture();
 
-const candlePos = [];
-// عدد ۱: میلهٔ عمودی + سرکج بالا
-for (let i = 0; i < 6; i++) candlePos.push([-0.78, -0.78 + i * 0.31]);
-candlePos.push([-0.99, -0.7]);
-// عدد ۶: قلاب بالا، دورش می‌چرخه و حلقهٔ پایین
-const sixPts = [[0.8, -0.66], [0.5, -0.78], [0.22, -0.68], [0.02, -0.44], [-0.05, -0.12], [0.0, 0.2], [0.16, 0.46], [0.44, 0.6], [0.74, 0.52], [0.92, 0.24], [0.86, -0.06], [0.64, -0.26], [0.38, -0.27], [0.16, -0.12]];
-sixPts.forEach((p) => candlePos.push(p));
-
 const candles = [];
 const waxMat = physical(0xfffbf2, { roughness: 0.4, clearcoat: 0.35 });
-const bandMats = [
-  physical(0xffa9c4, { roughness: 0.5, clearcoat: 0.2 }),
-  physical(0xc7b4f3, { roughness: 0.5, clearcoat: 0.2 }),
-  physical(0xffe08a, { roughness: 0.5, clearcoat: 0.2 })
-];
+const waxPink = physical(0xffd6e4, { roughness: 0.42, clearcoat: 0.35 });
 const wickMat = standard(0x5a3d2e, { roughness: 0.9 });
-const waxGeo = new THREE.CylinderGeometry(0.055, 0.062, 0.38, 14);
-const bandGeo = new THREE.CylinderGeometry(0.06, 0.063, 0.085, 14);
-const wickGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.06, 5);
 
-candlePos.forEach((p, i) => {
-  const g = new THREE.Group();
-  const wax = add(new THREE.Mesh(waxGeo, waxMat), g);
-  wax.position.y = 0.19;
-  const band = add(new THREE.Mesh(bandGeo, bandMats[i % 3]), g);
-  band.position.y = 0.26;
-  const wick = add(new THREE.Mesh(wickGeo, wickMat), g);
-  wick.position.y = 0.41;
+function addCandleFlame(g, wx, wy) {
+  const wick = add(new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.09, 6), wickMat), g);
+  wick.position.set(wx, wy + 0.04, 0);
   wick.castShadow = false;
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   flame.center.set(0.5, 0.08);
-  flame.scale.set(0.2, 0.38, 1);
-  flame.position.set(0, 0.44, 0);
+  flame.scale.set(0.34, 0.32, 1);
+  flame.position.set(wx, wy + 0.1, 0);
   g.add(flame);
   let glow = { intensity: 0 };
   if (!COARSE) {
-    glow = new THREE.PointLight(0xffc270, 1.8, 2.8, 2);
-    glow.position.set(0, 0.5, 0);
+    glow = new THREE.PointLight(0xffc270, 2.4, 3.4, 2);
+    glow.position.set(wx, wy + 0.14, 0.2);
     g.add(glow);
   }
-  g.position.set(p[0], 1.64, p[1]);
-  g.userData = { index: i, out: false, flame, glow, blowing: 0, fw: 0.2, fh: 0.38 };
-  world.add(g);
-  candles.push(g);
-});
+  g.userData.flame = flame;
+  g.userData.glow = glow;
+  g.userData.fw = 0.34;
+  g.userData.fh = 0.32;
+  g.userData.wick = [wx, wy + 0.1];
+}
+
+// شمع عدد ۱
+function makeOneCandle() {
+  const g = new THREE.Group();
+  const stem = add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.76, 0.2), waxMat), g);
+  stem.position.y = 0.4;
+  const flag = add(new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.15, 0.2), waxPink), g);
+  flag.position.set(-0.13, 0.62, 0);
+  flag.rotation.z = 0.72;
+  const base = add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.2), waxPink), g);
+  base.position.y = 0.05;
+  g.userData = { out: false, blowing: 0, index: 0 };
+  addCandleFlame(g, 0, 0.78);
+  return g;
+}
+
+// شمع عدد ۶
+function makeSixCandle() {
+  const g = new THREE.Group();
+  const ring = add(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.105, 16, 40), waxMat), g);
+  ring.position.set(0, 0.32, 0);
+  ring.scale.z = 0.95;
+  const pts = [new THREE.Vector3(0.42, 0.6, 0), new THREE.Vector3(0.36, 0.73, 0), new THREE.Vector3(0.17, 0.81, 0), new THREE.Vector3(-0.04, 0.75, 0), new THREE.Vector3(-0.17, 0.55, 0)];
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const stem = add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.1, 12, false), waxPink), g);
+  g.userData = { out: false, blowing: 0, index: 1 };
+  addCandleFlame(g, 0.17, 0.87);
+  return g;
+}
+
+const cOne = makeOneCandle();
+cOne.position.set(-0.52, 1.64, 0.05);
+cOne.scale.setScalar(0.95);
+world.add(cOne);
+candles.push(cOne);
+
+const cSix = makeSixCandle();
+cSix.position.set(0.5, 1.64, 0.05);
+cSix.scale.setScalar(0.95);
+world.add(cSix);
+candles.push(cSix);
 
 /* ====== کادوهای شناور دور کیک ====== */
 const gifts = [];
 const giftDefs = [
   { p: [2.15, 2.55, -0.9], c: 0xc6dff8 },
   { p: [-2.08, 2.5, -0.9], c: 0xffeec2 },
-  { p: [-1.72, 1.15, -0.35], c: 0xffc6d8 }
+  { p: [-1.72, 1.15, -0.35], c: 0xffc6d8 },
+  { p: [1.78, 1.2, -0.35], c: 0xd6c3f3 }
 ];
 const redRib = 0xc8203c;
 giftDefs.forEach((d, i) => {
@@ -536,7 +559,8 @@ function extinguish(g) {
   g.userData.out = true;
   g.userData.flame.visible = false;
   g.userData.glow.intensity = 0;
-  spawnSmoke(new THREE.Vector3(g.position.x, g.position.y + 0.52, g.position.z));
+  const wk = g.userData.wick || [0, 0.9];
+  spawnSmoke(new THREE.Vector3(g.position.x + wk[0] * 0.95, g.position.y + wk[1] * 0.95, g.position.z + 0.1));
 }
 
 /* ====== پنل‌ها ====== */
