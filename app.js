@@ -226,7 +226,6 @@ const rCols = [
   [1.72, 5.69, blushMat]
 ];
 rCols.forEach(([r, a, mat]) => rosette(Math.cos(a) * r, Math.sin(a) * r, 0.9, mat));
-rosette(0, 0, 1.05, creamMat);
 
 // پولک‌های شکری ریز
 const spCols = [0xffc2d6, 0xcdbcf5, 0xffe9a8, 0xbfe0fb, 0xfffaf2];
@@ -265,10 +264,10 @@ function macaron(x, z, col, rot) {
   world.add(g);
   return g;
 }
-macaron(0.52, -0.42, 0xf7bdd2, 0.4);
-macaron(-0.52, -0.42, 0xd8c6f2, -0.4);
-macaron(0.52, 0.42, 0xfff0c7, 0.8);
-macaron(-0.52, 0.42, 0xc9dff8, -0.8);
+macaron(0.95, 0.72, 0xf7bdd2, 0.4);
+macaron(-0.95, 0.72, 0xd8c6f2, -0.4);
+macaron(0.95, -0.72, 0xfff0c7, 0.8);
+macaron(-0.95, -0.72, 0xc9dff8, -0.8);
 
 // توت‌فرنگی
 const leafMat = standard(0x4c8a45, { roughness: 0.6 });
@@ -294,9 +293,9 @@ function strawberry(x, z, s, rot) {
   world.add(g);
   return g;
 }
-strawberry(0.82, 0.12, 0.95, 0.4);
-strawberry(-0.82, 0.12, 0.95, 1.3);
-strawberry(0, -0.85, 0.95, 2.1);
+strawberry(0.15, 1.05, 0.95, 0.4);
+strawberry(-0.35, 1.08, 0.95, 1.3);
+strawberry(0.55, -1.05, 0.95, 2.1);
 
 // آلبالو
 function cherry(x, z) {
@@ -309,8 +308,8 @@ function cherry(x, z) {
   g.position.set(x, 1.79, z);
   world.add(g);
 }
-cherry(0, 0.2);
-cherry(0.05, -0.2);
+cherry(-0.65, -1.02);
+cherry(-0.25, -1.12);
 
 /* ====== جعبهٔ کادو ====== */
 function makeGift(size, color, ribbonColor) {
@@ -367,7 +366,14 @@ function flameTexture() {
 }
 const flameTex = flameTexture();
 
-const CANDLE_N = 16;
+const candlePos = [];
+// عدد ۱: میلهٔ عمودی + سرکج بالا
+for (let i = 0; i < 6; i++) candlePos.push([-0.62, -0.72 + i * 0.29]);
+candlePos.push([-0.8, -0.64]);
+// عدد ۶: قلاب بالا، دورش می‌چرخه و حلقهٔ پایین
+const sixPts = [[0.68, -0.5], [0.4, -0.56], [0.14, -0.45], [0.0, -0.2], [-0.02, 0.1], [0.1, 0.36], [0.34, 0.5], [0.6, 0.4], [0.72, 0.14], [0.64, -0.1], [0.42, -0.19], [0.2, -0.1]];
+sixPts.forEach((p) => candlePos.push(p));
+
 const candles = [];
 const waxMat = physical(0xfffbf2, { roughness: 0.4, clearcoat: 0.35 });
 const bandMats = [
@@ -376,46 +382,42 @@ const bandMats = [
   physical(0xffe08a, { roughness: 0.5, clearcoat: 0.2 })
 ];
 const wickMat = standard(0x5a3d2e, { roughness: 0.9 });
-const waxGeo = new THREE.CylinderGeometry(0.068, 0.075, 0.44, 14);
-const bandGeo = new THREE.CylinderGeometry(0.073, 0.076, 0.1, 14);
-const wickGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.07, 5);
+const waxGeo = new THREE.CylinderGeometry(0.055, 0.062, 0.38, 14);
+const bandGeo = new THREE.CylinderGeometry(0.06, 0.063, 0.085, 14);
+const wickGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.06, 5);
 
-for (let i = 0; i < CANDLE_N; i++) {
-  const a = (i / CANDLE_N) * Math.PI * 2 + 0.1;
+candlePos.forEach((p, i) => {
   const g = new THREE.Group();
   const wax = add(new THREE.Mesh(waxGeo, waxMat), g);
-  wax.position.y = 0.22;
+  wax.position.y = 0.19;
   const band = add(new THREE.Mesh(bandGeo, bandMats[i % 3]), g);
-  band.position.y = 0.3;
+  band.position.y = 0.26;
   const wick = add(new THREE.Mesh(wickGeo, wickMat), g);
-  wick.position.y = 0.47;
+  wick.position.y = 0.41;
   wick.castShadow = false;
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   flame.center.set(0.5, 0.08);
-  flame.scale.set(0.24, 0.44, 1);
-  flame.position.set(0, 0.5, 0);
+  flame.scale.set(0.2, 0.38, 1);
+  flame.position.set(0, 0.44, 0);
   g.add(flame);
   let glow = { intensity: 0 };
   if (!COARSE) {
-    glow = new THREE.PointLight(0xffc270, 2.2, 3.2, 2);
-    glow.position.set(0, 0.58, 0);
+    glow = new THREE.PointLight(0xffc270, 1.8, 2.8, 2);
+    glow.position.set(0, 0.5, 0);
     g.add(glow);
   }
-  g.position.set(Math.cos(a) * 1.28, 1.64, Math.sin(a) * 1.28);
-  g.userData = { index: i, out: false, flame, glow, blowing: 0 };
+  g.position.set(p[0], 1.64, p[1]);
+  g.userData = { index: i, out: false, flame, glow, blowing: 0, fw: 0.2, fh: 0.38 };
   world.add(g);
   candles.push(g);
-}
+});
 
 /* ====== کادوهای شناور دور کیک ====== */
 const gifts = [];
 const giftDefs = [
-  { p: [2.95, 1.15, 0.5], c: 0xffc6d8 },
-  { p: [-2.95, 1.05, 0.4], c: 0xd6c3f3 },
-  { p: [2.45, 2.8, -0.9], c: 0xc6dff8 },
-  { p: [-2.5, 2.75, -0.85], c: 0xffeec2 },
-  { p: [2.05, 2.0, 1.1], c: 0xffd0dd },
-  { p: [-2.7, 0.72, 1.5], c: 0xc4e6d6 }
+  { p: [2.3, 2.55, -0.9], c: 0xc6dff8 },
+  { p: [-2.35, 2.5, -0.9], c: 0xffeec2 },
+  { p: [-2.35, 1.15, -0.3], c: 0xffc6d8 }
 ];
 const redRib = 0xc8203c;
 giftDefs.forEach((d, i) => {
@@ -632,9 +634,9 @@ function animate() {
       u.blowing += dt;
       const k = Math.min(u.blowing / 0.45, 1);
       f.material.rotation = -1.05 * k + Math.sin(u.blowing * 34) * 0.07 * k;
-      f.scale.set(0.24 * (1 - 0.22 * k), 0.44 * (1 - 0.5 * k), 1);
+      f.scale.set(u.fw * (1 - 0.22 * k), u.fh * (1 - 0.5 * k), 1);
       f.position.x = 0.02 * k;
-      u.glow.intensity = 2.2 * (1 - k);
+      u.glow.intensity = 1.8 * (1 - k);
       if (k >= 1) {
         extinguish(g);
         if (candles.every((c) => c.userData.out)) setTimeout(showLetter, 1400);
@@ -642,9 +644,9 @@ function animate() {
     } else {
       const fl = Math.sin(t * 11 + i * 2) * 0.05;
       f.material.rotation = Math.sin(t * 6 + i) * 0.06;
-      f.scale.set(0.24 + fl * 0.28, 0.44 + Math.sin(t * 15 + i) * 0.035, 1);
+      f.scale.set(u.fw + fl * 0.28, u.fh + Math.sin(t * 15 + i) * 0.03, 1);
       f.position.x = Math.sin(t * 8 + i) * 0.006;
-      u.glow.intensity = 2.1 + Math.sin(t * 14 + i * 2) * 0.4;
+      u.glow.intensity = 1.7 + Math.sin(t * 14 + i * 2) * 0.35;
     }
   });
 
