@@ -142,15 +142,12 @@ for (let i = 0; i < dripLens.length; i++) {
   const len = dripLens[i];
   const w = 0.13 + (i % 3) * 0.022;
   const drip = add(new THREE.Mesh(new THREE.SphereGeometry(w, COARSE ? 12 : 24, COARSE ? 10 : 24), creamMat));
-  drip.scale.set(1, 1, len * 2.15);
-  const cx = Math.cos(a) * 2.0, cz = Math.sin(a) * 2.0;
-  const yy = 1.62 - len * 0.11;
-  drip.position.set(cx, yy, cz);
-  drip.lookAt(0, yy, 0);
-  drip.rotateX(Math.PI / 2);
-  const drop = add(new THREE.Mesh(new THREE.SphereGeometry(w * 0.96, COARSE ? 12 : 24, COARSE ? 10 : 24), creamMat));
-  drop.position.set(cx, 1.62 - len * 0.46, cz);
-  drop.scale.set(1, 1.12, 1);
+  const cx = Math.cos(a) * 1.99, cz = Math.sin(a) * 1.99;
+  drip.scale.set(1, len * 2.1, 0.78);
+  drip.position.set(cx, 1.6 - len * 0.5, cz);
+  const drop = add(new THREE.Mesh(new THREE.SphereGeometry(w * 1.02, COARSE ? 12 : 24, COARSE ? 10 : 24), creamMat));
+  drop.position.set(cx, 1.6 - len, cz);
+  drop.scale.set(1, 1.14, 0.95);
 }
 
 // خامه‌های قله‌ای
@@ -668,7 +665,7 @@ function animate() {
     );
     // باز شدن در پاکت
     const kOpen = easeInOut(Math.min(Math.max((p - 0.42) / 0.28, 0), 1));
-    envFlap.rotation.x = -2.45 * kOpen;
+    envFlap.rotation.x = -2.2 * kOpen;
     seal.visible = kOpen < 0.15;
     // بیرون آمدن نامه
     if (p > 0.6) {
