@@ -504,10 +504,7 @@ function traceGlyph(ch, fontPx) {
   const shape = new THREE.Shape(outer.map(([x, y]) => new THREE.Vector2(x, y)));
   for (let i = 1; i < simp.length; i++) {
     const pts = simp[i].map(toShape);
-    const p = new THREE.Path();
-    p.moveTo(pts[0][0], pts[0][1]);
-    for (let j = 1; j < pts.length; j++) p.lineTo(pts[j][0], pts[j][1]);
-    p.closePath();
+    const p = new THREE.Path(pts.map(([x, y]) => new THREE.Vector2(x, y)));
     shape.holes.push(p);
   }
   return { shape, top: 0.88 };
