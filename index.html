@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>تولدت مبارک مهیا</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<header id="topbar">
+  <div class="name">مهیا</div>
+  <div class="age">۱۷ ساله شدی!</div>
+  <div class="sub">اول شمع‌ها رو فوت کن</div>
+</header>
+
+<div id="hint">🎂 سه شمع، سه هدیه</div>
+
+<div id="overlay" class="hidden">
+  <div class="panel" id="panel">
+    <div class="icon" id="panelIcon">🎁</div>
+    <h2 id="panelTitle"></h2>
+    <p id="panelText"></p>
+    <button id="panelBtn" class="btn">باشه</button>
+  </div>
+</div>
+
+<div id="album" class="hidden">
+  <div class="album-head">آلبوم خاطرات</div>
+  <div class="stage">
+    <button class="nav prev" id="prev">‹</button>
+    <div class="photo-wrap"><img id="photo" alt="خاطره"></div>
+    <button class="nav next" id="next">›</button>
+  </div>
+  <div class="caption" id="caption"></div>
+  <div class="dots" id="dots"></div>
+  <button class="btn ghost" id="closeAlbum">بستن</button>
+</div>
+
+<script src="three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
