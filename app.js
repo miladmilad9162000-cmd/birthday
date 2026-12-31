@@ -342,23 +342,37 @@ function flameTexture() {
   const c = document.createElement("canvas");
   c.width = 128; c.height = 256;
   const g = c.getContext("2d");
-  const grad = g.createRadialGradient(64, 170, 4, 64, 150, 120);
-  grad.addColorStop(0, "rgba(255,255,235,1)");
-  grad.addColorStop(0.18, "rgba(255,240,170,1)");
-  grad.addColorStop(0.42, "rgba(255,190,80,0.95)");
-  grad.addColorStop(0.7, "rgba(255,130,40,0.45)");
-  grad.addColorStop(1, "rgba(255,110,20,0)");
-  g.fillStyle = grad;
-  g.beginPath();
-  g.ellipse(64, 140, 46, 100, 0, 0, Math.PI * 2);
-  g.fill();
-  const core = g.createRadialGradient(64, 190, 2, 64, 180, 60);
+  function drop(w, top, bottom, fill, blur) {
+    g.save();
+    g.shadowColor = "rgba(255,170,60,.9)";
+    g.shadowBlur = blur;
+    g.beginPath();
+    g.moveTo(64, bottom);
+    g.bezierCurveTo(64 - w, bottom - 55, 64 - w * 0.85, top + 92, 64, top);
+    g.bezierCurveTo(64 + w * 0.85, top + 92, 64 + w, bottom - 55, 64, bottom);
+    g.closePath();
+    g.fillStyle = fill;
+    g.fill();
+    g.restore();
+  }
+  const outer = g.createLinearGradient(0, 12, 0, 244);
+  outer.addColorStop(0, "rgba(255,138,26,0.9)");
+  outer.addColorStop(0.3, "rgba(255,186,60,0.98)");
+  outer.addColorStop(0.62, "rgba(255,226,130,1)");
+  outer.addColorStop(1, "rgba(255,246,205,0.95)");
+  drop(40, 16, 244, outer, 14);
+  const mid = g.createLinearGradient(0, 96, 0, 240);
+  mid.addColorStop(0, "rgba(255,214,96,0.9)");
+  mid.addColorStop(0.55, "rgba(255,244,190,1)");
+  mid.addColorStop(1, "rgba(255,255,238,1)");
+  drop(23, 96, 236, mid, 6);
+  const core = g.createRadialGradient(64, 206, 2, 64, 196, 46);
   core.addColorStop(0, "rgba(255,255,255,1)");
-  core.addColorStop(0.5, "rgba(255,250,210,0.9)");
-  core.addColorStop(1, "rgba(255,220,140,0)");
+  core.addColorStop(0.55, "rgba(255,252,226,0.9)");
+  core.addColorStop(1, "rgba(255,240,180,0)");
   g.fillStyle = core;
   g.beginPath();
-  g.ellipse(64, 185, 22, 55, 0, 0, Math.PI * 2);
+  g.ellipse(64, 194, 18, 48, 0, 0, Math.PI * 2);
   g.fill();
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -376,8 +390,8 @@ function addCandleFlame(g, wx, wy) {
   wick.position.set(wx, wy + 0.04, 0);
   wick.castShadow = false;
   const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-  flame.center.set(0.5, 0.08);
-  flame.scale.set(0.28, 0.46, 1);
+  flame.center.set(0.5, 0.05);
+  flame.scale.set(0.24, 0.5, 1);
   flame.position.set(wx, wy + 0.1, 0);
   g.add(flame);
   let glow = { intensity: 0 };
@@ -388,8 +402,8 @@ function addCandleFlame(g, wx, wy) {
   }
   g.userData.flame = flame;
   g.userData.glow = glow;
-  g.userData.fw = 0.28;
-  g.userData.fh = 0.46;
+  g.userData.fw = 0.24;
+  g.userData.fh = 0.5;
   g.userData.wick = [wx, wy + 0.1];
 }
 
@@ -412,13 +426,40 @@ function makeOneCandle() {
 // شمع عدد ۶
 function makeSixCandle() {
   const g = new THREE.Group();
-  const ring = add(new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.105, 20, 56), waxMat), g);
-  ring.position.set(0, 0.32, 0);
-  const pts = [new THREE.Vector3(-0.155, 0.475, 0), new THREE.Vector3(-0.2, 0.63, 0), new THREE.Vector3(-0.06, 0.79, 0), new THREE.Vector3(0.17, 0.8, 0), new THREE.Vector3(0.4, 0.66, 0)];
-  const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
-  add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.105, 16, false), waxMat), g);
+  const cx = 0.02, cy = 0.34, Ro = 0.30, Ri = 0.115;
+  const sh = new THREE.Shape();
+  const rad = (d) => (d * Math.PI) / 180;
+  // کمان بیرونی حلقه از ۱۱۰ درجه تا ۹۰ درجه (۴۵۰)
+  let first = true;
+  for (let a = 110; a <= 450; a += 3) {
+    const x = cx + Math.cos(rad(a)) * Ro;
+    const y = cy + Math.sin(rad(a)) * Ro;
+    if (first) { sh.moveTo(x, y); first = false; } else sh.lineTo(x, y);
+  }
+  // لبهٔ داخلی قلاب از بالای حلقه تا انتهای قلاب
+  sh.lineTo(0.06, 0.695);
+  sh.lineTo(0.17, 0.71);
+  sh.lineTo(0.27, 0.665);
+  // برش انتهای قلاب
+  sh.lineTo(0.375, 0.77);
+  // لبهٔ بیرونی قلاب برگشت تا نقطهٔ اتصال
+  sh.bezierCurveTo(0.25, 0.87, 0.02, 0.88, -0.1, 0.75);
+  sh.lineTo(-0.0826, 0.6219);
+  sh.closePath();
+  // سوراخ حلقه
+  const hole = new THREE.Path();
+  for (let a = 0; a <= 360; a += 4) {
+    const x = cx + Math.cos(rad(a)) * Ri;
+    const y = cy + Math.sin(rad(a)) * Ri;
+    if (a === 0) hole.moveTo(x, y); else hole.lineTo(x, y);
+  }
+  hole.closePath();
+  sh.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.19, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.022, bevelSegments: 2, curveSegments: 8 });
+  geo.translate(0, 0, -0.095);
+  add(new THREE.Mesh(geo, waxMat), g);
   g.userData = { out: false, blowing: 0, index: 1 };
-  addCandleFlame(g, 0.12, 0.92);
+  addCandleFlame(g, 0.14, 0.93);
   return g;
 }
 
@@ -429,7 +470,7 @@ world.add(cOne);
 candles.push(cOne);
 
 const cSix = makeSixCandle();
-cSix.position.set(0.46, 1.65, 0.05);
+cSix.position.set(0.45, 1.65, 0.05);
 cSix.scale.setScalar(1.0);
 world.add(cSix);
 candles.push(cSix);
