@@ -28,12 +28,12 @@ const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerH
 function fitCamera() {
   const a = window.innerWidth / window.innerHeight;
   const fov = 46;
-  const halfW = a < 0.75 ? 2.75 : 3.95;
+  const halfW = a < 0.75 ? 2.75 : 4.9;
   const dist = halfW / (Math.tan(THREE.MathUtils.degToRad(fov / 2)) * a);
   camera.fov = fov;
   camera.aspect = a;
-  camera.position.set(0, a < 0.75 ? 2.35 : 2.9, dist);
-  camera.lookAt(0, a < 0.75 ? 1.1 : 1.55, 0);
+  camera.position.set(0, a < 0.75 ? 2.35 : 3.25, dist);
+  camera.lookAt(0, a < 0.75 ? 1.1 : 1.9, 0);
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
