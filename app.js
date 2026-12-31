@@ -138,18 +138,23 @@ function drawFx(t) {
 }
 requestAnimationFrame(drawFx);
 
-/* ====== کج‌شدن نرم عکس با حرکت موس ====== */
+/* ====== شناور بودن و چرخش نرم صحنه ====== */
 let tx = 0, ty = 0, cx = 0, cy = 0;
-if (window.matchMedia("(hover: hover)").matches) {
-  window.addEventListener("pointermove", (e) => {
-    tx = (e.clientX / window.innerWidth - 0.5) * 2;
-    ty = (e.clientY / window.innerHeight - 0.5) * 2;
-  });
-}
+window.addEventListener("pointermove", (e) => {
+  tx = (e.clientX / window.innerWidth - 0.5) * 2;
+  ty = (e.clientY / window.innerHeight - 0.5) * 2;
+});
 (function tilt() {
-  cx += (tx - cx) * 0.06;
-  cy += (ty - cy) * 0.06;
-  photoBox.style.transform = "perspective(1200px) rotateY(" + (cx * 2.2) + "deg) rotateX(" + (-cy * 1.6) + "deg)";
+  const t = performance.now() / 1000;
+  cx += (tx - cx) * 0.05;
+  cy += (ty - cy) * 0.05;
+  const bob = Math.sin(t * 1.15) * 8;
+  const sway = Math.sin(t * 0.8) * 0.9;
+  const rotY = cx * 2.6 + Math.sin(t * 0.55) * 1.3;
+  const rotX = -cy * 1.8 + Math.cos(t * 0.72) * 0.8;
+  photoBox.style.transform =
+    "perspective(1200px) translateY(" + bob.toFixed(2) + "px) scale(1.035) rotateY(" +
+    rotY.toFixed(2) + "deg) rotateX(" + rotX.toFixed(2) + "deg) rotateZ(" + sway.toFixed(2) + "deg)";
   requestAnimationFrame(tilt);
 })();
 
