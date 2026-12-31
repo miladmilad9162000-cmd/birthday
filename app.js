@@ -33,8 +33,8 @@ function fitCamera() {
   const dist = halfW / (Math.tan(THREE.MathUtils.degToRad(fov / 2)) * a);
   camera.fov = fov;
   camera.aspect = a;
-  camera.position.set(0, a < 0.75 ? 2.35 : 3.25, dist);
-  camera.lookAt(0, a < 0.75 ? 1.1 : 1.9, 0);
+  camera.position.set(0, a < 0.75 ? 2.85 : 3.45, dist);
+  camera.lookAt(0, a < 0.75 ? 1.3 : 1.95, 0);
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
@@ -368,10 +368,10 @@ const flameTex = flameTexture();
 
 const candlePos = [];
 // عدد ۱: میلهٔ عمودی + سرکج بالا
-for (let i = 0; i < 6; i++) candlePos.push([-0.62, -0.72 + i * 0.29]);
-candlePos.push([-0.8, -0.64]);
+for (let i = 0; i < 6; i++) candlePos.push([-0.78, -0.78 + i * 0.31]);
+candlePos.push([-0.99, -0.7]);
 // عدد ۶: قلاب بالا، دورش می‌چرخه و حلقهٔ پایین
-const sixPts = [[0.68, -0.5], [0.4, -0.56], [0.14, -0.45], [0.0, -0.2], [-0.02, 0.1], [0.1, 0.36], [0.34, 0.5], [0.6, 0.4], [0.72, 0.14], [0.64, -0.1], [0.42, -0.19], [0.2, -0.1]];
+const sixPts = [[0.8, -0.66], [0.5, -0.78], [0.22, -0.68], [0.02, -0.44], [-0.05, -0.12], [0.0, 0.2], [0.16, 0.46], [0.44, 0.6], [0.74, 0.52], [0.92, 0.24], [0.86, -0.06], [0.64, -0.26], [0.38, -0.27], [0.16, -0.12]];
 sixPts.forEach((p) => candlePos.push(p));
 
 const candles = [];
@@ -415,9 +415,9 @@ candlePos.forEach((p, i) => {
 /* ====== کادوهای شناور دور کیک ====== */
 const gifts = [];
 const giftDefs = [
-  { p: [2.3, 2.55, -0.9], c: 0xc6dff8 },
-  { p: [-2.35, 2.5, -0.9], c: 0xffeec2 },
-  { p: [-2.35, 1.15, -0.3], c: 0xffc6d8 }
+  { p: [2.15, 2.55, -0.9], c: 0xc6dff8 },
+  { p: [-2.08, 2.5, -0.9], c: 0xffeec2 },
+  { p: [-1.95, 1.15, -0.3], c: 0xffc6d8 }
 ];
 const redRib = 0xc8203c;
 giftDefs.forEach((d, i) => {
