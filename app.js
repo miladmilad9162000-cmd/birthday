@@ -439,8 +439,8 @@ const gifts = [];
 const giftDefs = [
   { p: [2.15, 2.55, -0.9], c: 0xc6dff8 },
   { p: [-2.08, 2.5, -0.9], c: 0xffeec2 },
-  { p: [-1.72, 1.15, -0.35], c: 0xffc6d8 },
-  { p: [1.78, 1.2, -0.35], c: 0xd6c3f3 }
+  { p: [-1.9, 1.3, 0.9], c: 0xffc6d8 },
+  { p: [1.9, 1.3, 0.9], c: 0xd6c3f3 }
 ];
 const redRib = 0xc8203c;
 giftDefs.forEach((d, i) => {
