@@ -15,7 +15,7 @@ const CONFIG = {
 const canvas = document.getElementById("scene");
 const COARSE = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 700;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
 renderer.shadowMap.enabled = !COARSE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -29,12 +29,12 @@ const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerH
 function fitCamera() {
   const a = window.innerWidth / window.innerHeight;
   const fov = 46;
-  const halfW = a < 0.75 ? 2.75 : 4.9;
+  const halfW = a < 0.75 ? 2.5 : 4.15;
   const dist = halfW / (Math.tan(THREE.MathUtils.degToRad(fov / 2)) * a);
   camera.fov = fov;
   camera.aspect = a;
-  camera.position.set(0, a < 0.75 ? 2.85 : 3.45, dist);
-  camera.lookAt(0, a < 0.75 ? 1.3 : 1.95, 0);
+  camera.position.set(0, a < 0.75 ? 2.95 : 3.5, dist);
+  camera.lookAt(0, a < 0.75 ? 1.42 : 1.9, 0);
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
@@ -73,7 +73,7 @@ fitCamera();
 
 /* ====== بافت دانه‌دانه برای طبیعی‌تر شدن خامه و کیک ====== */
 function noiseTexture(scale) {
-  const s = 128;
+  const s = 256;
   const c = document.createElement("canvas");
   c.width = s; c.height = s;
   const g = c.getContext("2d");
@@ -140,7 +140,7 @@ function add(mesh, parent) {
   (parent || world).add(mesh);
   return mesh;
 }
-const SEG = COARSE ? 72 : 96;
+const SEG = COARSE ? 96 : 128;
 
 /* ====== سکو ====== */
 const stage = add(new THREE.Mesh(new THREE.CylinderGeometry(3.05, 3.32, 0.34, SEG), physical(0xeba3c1, { roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 })));
@@ -260,14 +260,15 @@ macaron(-0.95, -0.72, 0xc9dff8, -0.8);
 // توت‌فرنگی واقعی با دانه و برگ، نوک رو به بالا
 function strawberryTexture() {
   const c = document.createElement("canvas");
-  c.width = 256; c.height = 256;
+  c.width = 512; c.height = 512;
   const g = c.getContext("2d");
-  const grad = g.createLinearGradient(0, 0, 0, 256);
+  const grad = g.createLinearGradient(0, 0, 0, 512);
   grad.addColorStop(0, "#e02a45");
   grad.addColorStop(0.5, "#cf1b38");
   grad.addColorStop(1, "#a5102a");
   g.fillStyle = grad;
-  g.fillRect(0, 0, 256, 256);
+  g.fillRect(0, 0, 512, 512);
+  g.scale(2, 2);
   for (let r = 0; r < 16; r++) {
     for (let k = 0; k < 14; k++) {
       const x = (k + (r % 2) * 0.5) * 18 + 4 + Math.random() * 4;
@@ -381,8 +382,9 @@ function makeGift(size, color, ribbonColor) {
 /* ====== ۱۶ شمع روی خود کیک ====== */
 function flameTexture() {
   const c = document.createElement("canvas");
-  c.width = 128; c.height = 256;
+  c.width = 256; c.height = 512;
   const g = c.getContext("2d");
+  g.scale(2, 2);
   function drop(w, top, bottom, fill) {
     g.beginPath();
     g.moveTo(64, bottom);
@@ -596,7 +598,12 @@ candles.push(cSix);
 
 /* ====== کادوهای شناور دور کیک ====== */
 const gifts = [];
-const giftDefs = [
+const giftDefs = COARSE ? [
+  { p: [1.62, 2.95, -0.45], c: 0xc6dff8 },
+  { p: [-1.62, 2.95, -0.45], c: 0xffeec2 },
+  { p: [2.18, 2.2, -0.6], c: 0xd6c3f3 },
+  { p: [-2.18, 2.2, -0.6], c: 0xffc6d8 }
+] : [
   { p: [1.88, 2.58, 0.35], c: 0xc6dff8 },
   { p: [-1.88, 2.58, 0.35], c: 0xffeec2 },
   { p: [1.9, 1.32, 0.85], c: 0xd6c3f3 },
